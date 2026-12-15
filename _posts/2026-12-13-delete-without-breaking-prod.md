@@ -8,7 +8,7 @@ excerpt: "Deleting data as soon as a request arrives is simple, but on busy SQL 
 
 In October 2022, a Slack customer removed a large number of users from their workspace. Each removal started an asynchronous "forget user" job, which fanned out into more jobs to unsubscribe that user from every channel and thread they followed.
 
-One shard held 6% of the affected data. Its primary ran out of memory, a promoted replica did the same, and the cycle repeated. Slack recovered by fixing the job, adding larger replicas, and temporarily disabling Thread View, as described in ["The Query Strikes Again"](https://slack.engineering/the-query-strikes-again/).
+One shard held 6% of the affected data. Its primary ran out of memory, a promoted replica did the same, and the cycle repeated. Slack recovered by fixing the job, provisioning larger replicas, and temporarily disabling Thread View, as described in ["The Query Strikes Again"](https://slack.engineering/the-query-strikes-again/).
 
 That was a bulk removal rather than privacy requests, and inefficient queries made it worse. But a deletion program creates the same pattern: one request fanning out into many writes across production tables. Running the job asynchronously kept the caller from waiting, but did nothing to protect the database.
 
@@ -44,7 +44,7 @@ Replica lag, cascading deletes, and the cleanup each delete leaves behind are of
 Locks still matter, and how much depends on the engine:
 
 * **PostgreSQL** locks each deleted row until the transaction ends. Reads continue, but [other writers to those rows wait](https://www.postgresql.org/docs/current/explicit-locking.html).
-* **MySQL** (InnoDB) generally locks [every index record the delete scans](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html), not only the rows it removes. With the default isolation level and no suitable index, deleting one customer can lock every row in the table. Even with a non-unique index, such as one on customer ID, it also locks the gaps next to those rows by default, which can block other customers' inserts.
+* **MySQL** (InnoDB) locks [every index record the delete scans](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html), not only the rows it removes. Under the default REPEATABLE READ isolation, a delete without a suitable index can lock every row in the table, and a non-unique index on customer ID still locks nearby gaps, blocking other customers' inserts. Running the deletion session under READ COMMITTED avoids most gap locks.
 * **Redshift** locks at the table level. Reads continue, but a delete [blocks other writes to the same table](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift), including loads, until its transaction ends.
 
 Replica lag and lock contention have both caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
