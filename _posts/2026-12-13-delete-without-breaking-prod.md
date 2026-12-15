@@ -20,42 +20,16 @@ This post covers how to recognize when live deletion is the wrong fit, and how t
 
 Live deletion means deleting data as soon as a request arrives. Whether that works depends on the data store, so choose an appropriate pattern for your use case:
 
-<table class="table-small-bordered top-bottom-padded">
-  <thead>
-    <tr>
-      <th>Scenario</th>
-      <th>Common deletion pattern</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Low volume, cheap deletes by key, and healthy production metrics</td>
-      <td>Delete live with a rate limit</td>
-    </tr>
-    <tr>
-      <td>Bursts of requests, or deletes that cause lag or throttling</td>
-      <td>Queue deletes and drain them based on database health</td>
-    </tr>
-    <tr>
-      <td>SQL tables with frequent customer-facing writes, or where finding a customer's rows is expensive</td>
-      <td>Run scheduled batches, committing in short transactions</td>
-    </tr>
-    <tr>
-      <td>Redshift tables</td>
-      <td>Run scheduled batches, with as many requests per statement as practical</td>
-    </tr>
-    <tr>
-      <td>A backfill of older requests</td>
-      <td>Run scheduled batches, separately from new requests</td>
-    </tr>
-    <tr>
-      <td>Data can't be reliably hidden</td>
-      <td>Keep deleting live until other teams' reads exclude deleted IDs</td>
-    </tr>
-  </tbody>
-</table>
+![Flowchart for choosing a deletion mode for each data store. The same steps are listed below.](/images/20261213_ChooseADeletionMode.svg)
 
-When deletes push replica lag, lock waits, or throttling past levels you'd alert service owners for, stop deleting live.
+Ask these questions in order, and stop at the first yes:
+
+1. **Is it a backfill of older requests?** Run scheduled batches, separately from new requests.
+2. **Is it a Redshift table?** Run scheduled batches, with many requests per statement.
+3. **Is it a busy SQL table, or are a customer's rows expensive to find?** Run scheduled batches, committing in short transactions.
+4. **Do deletes push replica lag, lock waits, or throttling past your alert levels?** Queue deletes and drain them based on database health. If requests still fall behind, switch to scheduled batches.
+
+If none apply, delete live with a rate limit. For every mode except live deletion, [hide the data first](#hide-first-when-deletion-will-be-delayed).
 
 ### Why live deletion is often a poor fit for SQL and Redshift databases
 
