@@ -37,7 +37,7 @@ The usual way to avoid row deletes at scale is to [drop whole tables or partitio
 
 The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production even before any rows are deleted. Even with an index on customer ID, a delete isn't cheap. A customer's rows are usually spread across many pages, and every index on the table needs cleanup too: immediately in MySQL, and during vacuum in PostgreSQL.
 
-Redshift doesn't have indexes. A sort key on customer ID lets it skip blocks, but each delete still takes a table-level write lock and an expensive commit, so we should batch many requests into one statement.
+Redshift doesn't have indexes. A sort key on customer ID lets it skip blocks, but each delete still takes a table-level write lock and an expensive commit, so batch many requests into one statement.
 
 Replica lag, cascading deletes, and the cleanup each delete leaves behind are often bigger problems than locks.
 
@@ -63,7 +63,7 @@ Hiding doesn't replace deleting: hidden data still has to be deleted later.
 
 ### Hide first when deletion will be delayed
 
-Scheduling deletion increases the time window that downstream systems will continue to copy data that should have been removed. Hiding data pending deletion closes that window.
+Scheduling deletion gives downstream systems longer to copy data that should be gone. Hiding data pending deletion closes that window.
 
 Exposing a `deleted` flag that each consumer has to remember to check isn't enough. Enforce access controls in query layers, exports, and event streams as well. I cover these deletion-aware access controls in ["Deleted and back again: mitigating unintended data resurrection"]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}).
 
@@ -79,7 +79,7 @@ In many data stores, deleting a row doesn't immediately remove it. PostgreSQL le
 
 Not every purge has to finish before a request is done. Ask:
 
-> After the delete commits, can another team still receive the data?
+> After the delete commits, can another team still read the data?
 
 If so, the purge is part of the deletion request and must finish within the budget. If not, it's engine maintenance: it still needs an owner and a schedule, but it doesn't hold up the request.
 
@@ -137,9 +137,11 @@ Start with the external limits. GDPR requires erasure ["without undue delay"](ht
 
 Then set an internal budget that leaves room for failure. Count from the day your company receives the request, not the day it reaches each service. Here's an example for a 30-day budget:
 
-![Timeline of a 30-day deletion budget: hide the data by day 1, delete rows by day 7, rerun failed deletes by day 14, purge what is still readable by day 22, verify by day 24, and reserve the remaining days for retries and escalation](/images/20261213_ThirtyDayDeletionBudget.svg)
+![Timeline of a 30-day deletion budget: hide the data by day 1, delete rows by day 7, rerun failed deletes by day 14, escalate on day 14 if reruns still fail, wait for table history to expire by day 21, verify by day 23, and reserve the remaining 7 days to fix what verification finds](/images/20261213_ThirtyDayDeletionBudget.svg)
 
-These dates are the latest each step should finish, so aim to be earlier. To set your own, start from the deadline and subtract the retry buffer, verification time, longest purge delay, and time between batch runs. What's left is the latest day the delete can run. If the result is too tight, shorten the history retention or run batches more often.
+These dates are the latest each step should finish, so aim to be earlier. To set your own, start from the deadline and subtract the time reserved for fixes, verification time, longest purge delay, and time for reruns. What's left is the latest day the delete can run. If the result is too tight, shorten the history retention or run batches more often.
+
+If reruns are still failing on day 14, escalate to the service owner and your privacy team. That leaves more than half the budget to fix the cause, and time to decide on an extension, which GDPR requires you to [tell the person about within the first month](https://gdpr-info.eu/art-12-gdpr/).
 
 ## Moving a service from live to scheduled deletion
 
@@ -195,7 +197,7 @@ Before onboarding a dataset at all, ask whether the service needs the personal d
 1. What hides the data, and which read paths does it cover?
 2. Which health signal slows deletion down?
 3. After a delete, what can other teams still query, and what removes it?
-4. What is the latest day the delete can run and still leave time for purging, verification, and retries?
+4. What is the latest day the delete can run and still leave time for reruns, purging, and verification?
 5. Who is alerted when a request falls behind, and what can they do about it?
 6. Who owns purges, backups, and recovery copies, and when does each expire?
 7. Is the key you delete by indexed, or do requests share a scan?
