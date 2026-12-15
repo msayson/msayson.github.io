@@ -174,7 +174,7 @@ For each dependency, ask:
 * Make deletion asynchronous by default.
 * Add ordering only where a concrete correctness constraint requires it, and enforce that ordering as close to the constraint as possible.
 * Make systems robust to deletion happening somewhere else at the same time.
-* Model the deletion graph to find engineering work. Don't execute it.
+* Model the deletion graph to find engineering work, not to execute deletions.
 
 ## Posts in this series
 
