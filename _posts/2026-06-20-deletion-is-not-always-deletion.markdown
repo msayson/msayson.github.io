@@ -121,3 +121,4 @@ Ultimately, compliance in deletion programs is less about proving that data was 
 4. (Current post) Deletion is not always deletion: retention exceptions and competing obligations
 5. [Deleted and back again: mitigating unintended data resurrection]({% post_url 2026-08-30-mitigating-personal-data-resurrection %})
 6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
+7. [Delete without breaking prod: when to stop deleting live and start scheduling]({% post_url 2026-12-13-delete-without-breaking-prod %})
