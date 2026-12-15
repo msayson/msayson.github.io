@@ -8,7 +8,7 @@ excerpt: "Deleting data as soon as a request arrives is simple, but on busy SQL 
 
 In October 2022, a Slack customer removed a large number of users from their workspace. Each removal started an asynchronous "forget user" job, which fanned out into more jobs to unsubscribe that user from every channel and thread they followed.
 
-One shard held 6% of the affected data. Its primary ran out of memory, a promoted replica did the same, and the cycle repeated until Slack disabled Thread View to reduce the load, as described in ["The Query Strikes Again"](https://slack.engineering/the-query-strikes-again/).
+One shard held 6% of the affected data. Its primary ran out of memory, a promoted replica did the same, and the cycle repeated. Slack recovered by fixing the job, adding larger replicas, and temporarily disabling Thread View, as described in ["The Query Strikes Again"](https://slack.engineering/the-query-strikes-again/).
 
 That was a bulk removal rather than privacy requests, and inefficient queries made it worse. But a deletion program creates the same pattern: one request fanning out into many writes across production tables. Running the job asynchronously kept the caller from waiting, but did nothing to protect the database.
 
@@ -44,10 +44,10 @@ Replica lag, cascading deletes, and the cleanup each delete leaves behind are of
 Locks still matter, and how much depends on the engine:
 
 * **PostgreSQL** locks each deleted row until the transaction ends. Reads continue, but [other writers to those rows wait](https://www.postgresql.org/docs/current/explicit-locking.html).
-* **MySQL** (InnoDB) generally locks [every index record the delete scans](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html), not only the rows it removes. With the default isolation level and no suitable index, deleting one customer can lock every row in the table. Even with an index, it also locks the gaps next to those rows by default, which can block other customers' inserts.
+* **MySQL** (InnoDB) generally locks [every index record the delete scans](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html), not only the rows it removes. With the default isolation level and no suitable index, deleting one customer can lock every row in the table. Even with a non-unique index, such as one on customer ID, it also locks the gaps next to those rows by default, which can block other customers' inserts.
 * **Redshift** locks at the table level. Reads continue, but a delete [blocks other writes to the same table](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift), including loads, until its transaction ends.
 
-Replica lag and lock contention have both caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and left customer SDK queries hanging.
+Replica lag and lock contention have both caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
 
 ## Define "done" by who can still read the data
 
@@ -65,7 +65,7 @@ Hiding doesn't replace deleting: hidden data still has to be deleted later.
 
 Scheduling deletion gives downstream systems longer to copy data that should be gone. Hiding data pending deletion closes that window.
 
-Exposing a `deleted` flag that each consumer has to remember to check isn't enough. Enforce access controls in query layers, exports, and event streams as well. I cover these deletion-aware access controls in ["Deleted and back again: mitigating unintended data resurrection"]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}).
+Exposing a `deleted` flag that each consumer has to remember to check isn't enough. Enforce access controls in query layers, exports, and event streams. I cover these deletion-aware access controls in ["Deleted and back again: mitigating unintended data resurrection"]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}).
 
 For example, give other teams access to a view that excludes customers in a central deletion registry, and remove their direct access to the underlying table. If you use row-level security instead, check who can bypass it: in PostgreSQL, [table owners and superusers typically can](https://www.postgresql.org/docs/current/ddl-rowsecurity.html).
 
@@ -79,7 +79,7 @@ In many data stores, deleting a row doesn't immediately remove it. PostgreSQL le
 
 Not every purge has to finish before a request is done. Ask:
 
-> After the delete commits, can another team still read the data?
+> After the delete commits, can another team still read the data through any allowed access path?
 
 If so, the purge is part of the deletion request and must finish within the budget. If not, it's engine maintenance: it still needs an owner and a schedule, but it doesn't hold up the request.
 
@@ -149,14 +149,18 @@ Shared deletion tooling can let each data store declare its mode, batch schedule
 
 For each data store, move in small steps:
 
-1. **Index the key you delete by.** Where the engine supports indexes, confirm that deletes use one instead of scanning the table.
+1. **Index the key you delete by.** Where the engine supports indexes, confirm that deletes use one instead of scanning the table. Build it online, such as with `CREATE INDEX CONCURRENTLY` in PostgreSQL, since the build adds its own load.
 2. **Queue the deletes, but keep draining them immediately.** This separates receiving a request from running it, without changing how soon data is deleted.
 3. **Hide the data and verify it.** Confirm that other teams can't read it before adding any delay.
 4. **Add a rate limit and a health check.** For some key-value stores and low-traffic tables, this is enough, and they can stop here.
 5. **Switch to scheduled batches.** Start with one table, and compare production metrics and request age before and after.
-6. **Keep a way to delete immediately.** Use it for requests close to their deadline, or if a batch run fails.
+6. **Maintain a way to run a batch on demand.** Use it for requests close to their deadline, or if a batch run fails. It reuses the same job, rate limit, and health checks.
 
-Requests already in progress should keep their original deadlines when a service switches modes. Deletes also need to be safe to run twice, since the same request may be picked up by both the old path and the new one. Just before a delayed delete runs, check for new legal holds, and find rows by the IDs captured with the request.
+When a service switches modes, and for any delayed delete:
+
+* Keep the original deadline for requests already in progress.
+* Make deletes safe to run twice, since the old and new paths may both pick up the same request.
+* Just before a delayed delete runs, recheck legal holds, and find rows by the IDs captured with the request.
 
 ## Throttle without missing the deadline
 
@@ -167,6 +171,7 @@ Pausing deletion during high customer traffic can be the right call in productio
 * Pause and resume based on signals such as replica lag, write throttling, and lock waits.
 * Start slowly, and increase the rate as you gain confidence.
 * Spread requests out so that they don't all land in the same nightly run.
+* Process requests closest to their deadline first, so pauses delay the newest requests instead of the oldest.
 * Back off between retries. Many teams underestimate how quickly simple retries add to throttling and turn a slowdown into a production incident.
 * Alert on the oldest unfinished request, since a short queue can still hide one that has been stuck for weeks. Notify its owner when it misses a milestone in the budget, while there's still time to fix the cause or find a quieter period.
 * Include recovery copies in your plan. Netflix's deletion journal [stores the full deleted data for 30 days](https://www.infoq.com/presentations/architecting-deletion-system) so that mistakes can be undone. For privacy deletion, that's another copy of personal data, and it needs restricted access and its own expiry.
@@ -175,7 +180,7 @@ Pausing deletion during high customer traffic can be the right call in productio
 
 The deletion job can tell you that it ran. To know whether the data is inaccessible, check from the perspective of the teams who shouldn't see it.
 
-Using the same kind of role that another team would have, query for a sample of deleted customers through each read path: primary tables, replicas, indexes, materialized views, table history, and exports. The only results should be those covered by documented retention exemptions.
+Using the same kind of role that another team would have, query for a sample of deleted customers through each read path: primary tables, replicas, search indexes, materialized views, table history, and exports. The only results should be those covered by documented retention exemptions.
 
 Sampling shows that the process works, not that a specific request was completed. For that, keep a per-request record of which batch deleted the data in each system and when, so that you can still [show what happened]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %}).
 
