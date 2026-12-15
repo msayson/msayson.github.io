@@ -137,7 +137,7 @@ Start with the external limits. GDPR requires erasure ["without undue delay"](ht
 
 Then set an internal budget that leaves room for failure. Count from the day your company receives the request, not the day it reaches each service. Here's an example for a 30-day budget:
 
-![Timeline of a 30-day deletion budget: hide the data by day 1, delete rows by day 14, purge what is still readable by day 22, verify by day 24, and reserve the remaining days for retries and escalation](/images/20261213_ThirtyDayDeletionBudget.svg)
+![Timeline of a 30-day deletion budget: hide the data by day 1, delete rows by day 7, rerun failed deletes by day 14, purge what is still readable by day 22, verify by day 24, and reserve the remaining days for retries and escalation](/images/20261213_ThirtyDayDeletionBudget.svg)
 
 These dates are the latest each step should finish, so aim to be earlier. To set your own, start from the deadline and subtract the retry buffer, verification time, longest purge delay, and time between batch runs. What's left is the latest day the delete can run. If the result is too tight, shorten the history retention or run batches more often.
 
