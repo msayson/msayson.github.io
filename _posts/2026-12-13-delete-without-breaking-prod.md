@@ -3,7 +3,7 @@ layout: post
 title: "Delete without breaking prod: when to stop deleting live and start scheduling"
 date: 2026-12-13 20:30:00 -0800
 categories: privacy-engineering right-to-be-forgotten
-excerpt: "Deleting data as soon as a request arrives is simple, but on busy SQL databases and data warehouses it can slow down the database your customers depend on. Here's how to recognize when a service needs scheduled batch deletion, and how to move it there without missing its deadline."
+excerpt: "Deleting data as soon as a request arrives is simple, but on busy SQL databases and data warehouses those deletes compete with customer traffic, and a backfill or burst of requests can cause an outage."
 ---
 
 In October 2022, a Slack customer removed a large number of users from their workspace. Each removal started an asynchronous "forget user" job, which fanned out into more jobs to unsubscribe that user from every channel and thread they followed.
