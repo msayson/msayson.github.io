@@ -173,8 +173,6 @@ Using the same kind of role that another team would have, query for a sample of 
 
 Sampling shows that the process works, not that a specific request was completed. For that, keep a per-request record of which batch deleted the data in each system and when, so that you can still [show what happened]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %}).
 
-Keep these checks small. If they add noticeable load to the primary database, you can run them against a read replica instead, after allowing time for it to catch up.
-
 ## Who should own deletion decisions
 
 Most teams and business leaders underestimate the effort of building a custom deletion workflow for each service. Each one has to handle the usual scenarios correctly, avoid affecting customers, and meet compliance deadlines. With many services and separate engineering teams to onboard, that effort is repeated for every one of them.
