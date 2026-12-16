@@ -10,7 +10,7 @@ In October 2022, a Slack customer removed a large number of users from their wor
 
 One shard held 6% of the affected data. Its primary ran out of memory, a promoted replica did the same, and the cycle repeated. Slack recovered by fixing the job, provisioning larger replicas, and temporarily disabling Thread View, as described in ["The Query Strikes Again"](https://slack.engineering/the-query-strikes-again/).
 
-That was a bulk removal rather than privacy requests, and inefficient queries made it worse. But a deletion program creates the same pattern: one request fanning out into many writes across production tables. Running the job asynchronously kept the caller from waiting, but did nothing to protect the database.
+Slack's job was removing users from a workspace, not handling privacy requests, but a privacy deletion program creates the same pattern: each customer deletion request fans out to many writes across production tables. Running deletion asynchronously keeps callers from waiting, but does nothing to protect the database.
 
 Now picture dozens of services, most deleting data as soon as a request arrives. That's simple, keeps the exposure window short, and holds up well for a key-value store with capacity to spare. On busy SQL databases and data warehouses, it's often a poor choice: deletes compete with customer traffic for I/O, replication, and sometimes locks, and a backlog of older requests multiplies the load.
 
@@ -38,6 +38,8 @@ The usual way to avoid row deletes at scale is to [drop whole tables or partitio
 The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production before any rows are deleted. Even with an index, each delete touches many pages and every index on the table. Redshift has no indexes and takes a table-level write lock for each delete, so batch many requests into one statement.
 
 Deletes also cause replica lag and lock waits. [PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) blocks other writers to the deleted rows, [MySQL](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html) can also block other customers' inserts, and [Redshift](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift) blocks other writes to the whole table until the transaction ends. Both problems have caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
+
+DynamoDB avoids most of this. It has no locks or vacuum, and deleting by partition key is cheap. The remaining risks are throttling since deletes use write capacity across the table and each global secondary index (GSI), and tables not keyed by customer, where finding the items requires a GSI or table scan.
 
 ## Define "done" by who can still read the data
 
