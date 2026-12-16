@@ -35,19 +35,9 @@ If none apply, delete live with a rate limit. For every mode except live deletio
 
 The usual way to avoid row deletes at scale is to [drop whole tables or partitions](https://planetscale.com/blog/the-only-scalable-delete) instead. That rarely helps here: most tables are organized around how each service reads its data, not by customer, so a customer's rows sit alongside everyone else's.
 
-The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production even before any rows are deleted. Even with an index on customer ID, a delete isn't cheap. A customer's rows are usually spread across many pages, and every index on the table needs cleanup too: immediately in MySQL, and during vacuum in PostgreSQL.
+The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production before any rows are deleted. Even with an index, each delete touches many pages and every index on the table. Redshift has no indexes and takes a table-level write lock for each delete, so batch many requests into one statement.
 
-Redshift doesn't have indexes. A sort key on customer ID lets it skip blocks, but each delete still takes a table-level write lock and an expensive commit, so batch many requests into one statement.
-
-Replica lag, cascading deletes, and the cleanup each delete leaves behind are often bigger problems than locks.
-
-Locks still matter, and how much depends on the engine:
-
-* **PostgreSQL** locks each deleted row until the transaction ends. Reads continue, but [other writers to those rows wait](https://www.postgresql.org/docs/current/explicit-locking.html).
-* **MySQL** (InnoDB) locks [every index record the delete scans](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html), not only the rows it removes. Under the default REPEATABLE READ isolation, a delete without a suitable index can lock every row in the table, and a non-unique index on customer ID still locks nearby gaps, blocking other customers' inserts. Running the deletion session under READ COMMITTED avoids most gap locks.
-* **Redshift** locks at the table level. Reads continue, but a delete [blocks other writes to the same table](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift), including loads, until its transaction ends.
-
-Replica lag and lock contention have both caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
+Deletes also cause replica lag and lock waits. [PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) blocks other writers to the deleted rows, [MySQL](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html) can also block other customers' inserts, and [Redshift](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift) blocks other writes to the whole table until the transaction ends. Both problems have caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
 
 ## Define "done" by who can still read the data
 
@@ -174,7 +164,6 @@ Pausing deletion during high customer traffic can be the right call in productio
 * Process requests closest to their deadline first, so pauses delay the newest requests instead of the oldest.
 * Back off between retries. Many teams underestimate how quickly simple retries add to throttling and turn a slowdown into a production incident.
 * Alert on the oldest unfinished request, since a short queue can still hide one that has been stuck for weeks. Notify its owner when it misses a milestone in the budget, while there's still time to fix the cause or find a quieter period.
-* Include recovery copies in your plan. Netflix's deletion journal [stores the full deleted data for 30 days](https://www.infoq.com/presentations/architecting-deletion-system) so that mistakes can be undone. For privacy deletion, that's another copy of personal data, and it needs restricted access and its own expiry.
 
 ## Verify what other teams can read
 
