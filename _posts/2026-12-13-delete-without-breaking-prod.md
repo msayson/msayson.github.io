@@ -39,7 +39,7 @@ The worst case is a missing index. If a PostgreSQL or MySQL table has no index o
 
 Deletes also cause replica lag and lock waits. [PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) blocks other writers to the deleted rows, [MySQL](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html) can also block other customers' inserts, and [Redshift](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift) blocks other writes to the whole table until the transaction ends. Both problems have caused public incidents. At PlanetScale, a client's cascading deletes [made replicas lag until the database went down](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
 
-DynamoDB avoids most of this. It has no locks or vacuum, and deleting by partition key is cheap. The remaining risks are throttling since deletes use write capacity across the table and each global secondary index (GSI), and tables not keyed by customer, where finding the items requires a GSI or table scan.
+DynamoDB avoids most of this, since it has no locks or vacuum, and deleting by partition key is cheap. The remaining risks are throttling since deletes use write capacity across the table and each global secondary index (GSI), and tables not keyed by customer, where finding the items requires a GSI or table scan.
 
 ## Define "done" by who can still read the data
 
