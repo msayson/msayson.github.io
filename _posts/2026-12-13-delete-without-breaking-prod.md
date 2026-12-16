@@ -25,17 +25,17 @@ Whether live deletion works depends on the data store, so choose a mode for each
 Ask these questions in order, and stop at the first yes:
 
 1. **Is it a backfill of older requests?** Run scheduled batches, separately from new requests.
-2. **Is it a Redshift table?** Run scheduled batches, with many requests per statement.
+2. **Is it a data warehouse or data lake?** Run scheduled batches, with many requests per statement.
 3. **Is it a busy SQL table, or are a customer's rows expensive to find?** Run scheduled batches, committing in short transactions.
 4. **Do deletes push replica lag, lock waits, or throttling past your alert levels?** Queue deletes and drain them based on database health. If requests still fall behind, switch to scheduled batches.
 
 If none apply, delete live with a rate limit. For every mode except live deletion, [hide the data first](#hide-first-when-deletion-will-be-delayed).
 
-### Why live deletion is often a poor fit for SQL and Redshift databases
+### Why live deletion is often a poor fit for SQL databases, warehouses, and data lakes
 
 The usual way to avoid row deletes at scale is to [drop whole tables or partitions](https://planetscale.com/blog/the-only-scalable-delete) instead. That rarely helps here: most tables are organized around how each service reads its data, not by customer, so a customer's rows sit alongside everyone else's.
 
-The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production before any rows are deleted. Even with an index, each delete touches many pages and every index on the table. Redshift has no indexes and takes a table-level write lock for each delete, so batch many requests into one statement.
+The worst case is a missing index. If a PostgreSQL or MySQL table has no index on customer ID, 1,000 deletion requests can mean 1,000 full table scans, enough to slow down production before any rows are deleted. Even with an index, each delete touches many pages and every index on the table. Data warehouses are built for large scans, not for finding a few rows. Redshift, for example, has no indexes and takes a table-level write lock for each delete, so batch many requests into one statement. In data lake tables such as Apache Iceberg or Delta Lake, a customer's rows usually share files with other customers, so each delete rewrites whole files or adds delete files to compact later. Batching many requests into one statement means each file is rewritten once instead of once per request.
 
 Deletes also cause replica lag and lock waits. [PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) blocks other writers to the deleted rows, [MySQL](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html) can also block other customers' inserts, and [Redshift](https://repost.aws/knowledge-center/prevent-locks-blocking-queries-redshift) blocks other writes to the whole table until the transaction ends. Both problems have caused public incidents. At PlanetScale, a client's cascading deletes [kept timing out and retrying](https://planetscale.com/blog/dealing-with-large-tables-in-postgres). The write load made replicas lag, so reads moved to an already busy primary, and the result was an outage. In April 2026, a background cleanup job at Harness ran a large, non-batched delete in a single transaction, and the [lock contention](https://status.harness.io/incidents/bsp454fy2v0p) slowed its Feature Flags APIs and SDK initialization.
 
