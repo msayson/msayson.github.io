@@ -158,7 +158,7 @@ Pausing deletion during high customer traffic can be the right call in productio
 
 ![Diagram of a deletion scheduler that slows down when the data store reports lag or throttling and alerts an owner when a request falls behind its budget](/images/20261213_BalancingHealthAndDeadline.svg)
 
-* Pause and resume based on signals such as replica lag, write throttling, and lock waits.
+* Pause and resume based on several signals, such as replica lag, primary load, write throttling, and lock waits. In September 2026, a background data clean-up job at GitHub [slowed its writes only when replicas fell behind](https://github.blog/news-insights/company-news/github-availability-report-september-2026/), so it kept writing while the primary database was overloaded. Issues, pull requests, Actions, and signups were disrupted for about two hours.
 * Start slowly, and increase the rate as you gain confidence.
 * Spread requests out so that they don't all land in the same nightly run.
 * Process requests closest to their deadline first, so pauses delay the newest requests instead of the oldest.
