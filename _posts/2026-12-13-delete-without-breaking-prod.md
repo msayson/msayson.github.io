@@ -18,7 +18,7 @@ This post covers how to recognize when live deletion is the wrong fit, and how t
 
 ## When to stop deleting live
 
-Live deletion means deleting data as soon as a request arrives. Whether that works depends on the data store, so choose an appropriate pattern for your use case:
+Whether live deletion works depends on the data store, so choose a mode for each one:
 
 ![Flowchart for choosing a deletion mode for each data store. The same steps are listed below.](/images/20261213_ChooseADeletionMode.svg)
 
@@ -134,8 +134,6 @@ These dates are the latest each step should finish, so aim to be earlier. To set
 If reruns are still failing on day 14, escalate to the service owner and your privacy team. That leaves more than half the budget to fix the cause, and time to decide on an extension, which GDPR requires you to [tell the person about within the first month](https://gdpr-info.eu/art-12-gdpr/).
 
 ## Moving a service from live to scheduled deletion
-
-Shared deletion tooling can let each data store declare its mode, batch schedule, health signal, time budget, and owner.
 
 For each data store, move in small steps:
 
