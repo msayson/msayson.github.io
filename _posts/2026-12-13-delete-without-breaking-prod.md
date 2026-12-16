@@ -208,7 +208,7 @@ Before onboarding a dataset at all, ask whether the service needs the personal d
 7. Is the key you delete by indexed, or do requests share a scan?
 8. What is rechecked just before the delete runs?
 
-Delete live where it's cheap. On busy SQL databases and data warehouses, assume it won't be: hide the data first, and schedule the rest in efficient batches so that production stays healthy and the deadline still holds.
+If live deletion is cheap for a data store and doesn't cause contention, start there since it's simplest to build. Everywhere else, hide the data first and move deletions to scheduled batches that back off when throttled, so production stays healthy and you still meet the deadline.
 
 In the next post, I'll look at how to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift.
 
