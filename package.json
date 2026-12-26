@@ -12,12 +12,20 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "gray-matter": "^4.0.3",
-    "sass": "^1.108.2"
+    "sass": "^2.3.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.66.1",
     "pagefind": "^1.6.0"
+  },
+  "overrides": {
+    "vite": {
+      "sass": "$sass"
+    },
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }
