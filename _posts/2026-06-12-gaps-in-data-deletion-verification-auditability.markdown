@@ -146,3 +146,4 @@ Without system-wide visibility into deletion state and enforcement outcomes, org
 6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
 7. [Delete without breaking prod: when to stop deleting live and start scheduling]({% post_url 2026-12-13-delete-without-breaking-prod %})
 8. [How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift]({% post_url 2026-12-26-batching-privacy-deletions %})
+9. [How to purge deleted personal data from databases and backups]({% post_url 2026-12-27-purging-deleted-data %})

@@ -127,7 +127,7 @@ Inaccessible doesn't always mean erased, either. GDPR's definition of processing
 
 ## Work backwards from the deadline
 
-Start with the external limits. GDPR requires erasure ["without undue delay"](https://gdpr-info.eu/art-17-gdpr/), and a response on the action taken [within one month](https://gdpr-info.eu/art-12-gdpr/), which can be extended by up to two months where the complexity or number of requests makes it necessary. CCPA regulations require a response [within 45 calendar days](https://www.law.cornell.edu/regulations/california/11-CCR-7021), extendable to 90 with notice.
+Start with the external limits. GDPR requires erasure ["without undue delay"](https://gdpr-info.eu/art-17-gdpr/), and a response on the action taken [within one month](https://gdpr-info.eu/art-12-gdpr/), which can be extended by up to two months where the complexity or number of requests makes it necessary. CCPA regulations require a response [within 45 calendar days](https://www.law.cornell.edu/regulations/california/11-CCR-7021), extendable to 90 with notice. From January 1, 2027, California's Delete Act [gives data brokers 30 days](https://cppa.ca.gov/regulations/pdf/data_broker_reg_delete_act_statute_eff_20270101.pdf), down from 45, for requests made through the state's Delete Request and Opt-out Platform (DROP).
 
 Then set an internal budget that leaves room for failure. Count from the day your company receives the request, not the day it reaches each service. Here's an example for a 30-day budget:
 
@@ -211,3 +211,4 @@ In the next post, I'll look at [how to batch privacy deletions in DynamoDB, Post
 6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
 7. (Current post) Delete without breaking prod: when to stop deleting live and start scheduling
 8. [How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift]({% post_url 2026-12-26-batching-privacy-deletions %})
+9. [How to purge deleted personal data from databases and backups]({% post_url 2026-12-27-purging-deleted-data %})
