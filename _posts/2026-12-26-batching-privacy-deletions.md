@@ -139,15 +139,19 @@ Delete from child tables first, or count the child rows before relying on a casc
 **Delete:** look up primary keys with an ordinary read, which doesn't take row locks, then delete by primary key in a separate short transaction.
 
 ```sql
--- 1. Find up to 500 matching rows.
+-- 1. Find up to 10,000 matching rows.
 SELECT id
 FROM order_events
 WHERE customer_id IN (SELECT customer_id FROM deletion_batch)
-LIMIT 500;
+LIMIT 10000;
 
--- 2. Delete any matches by primary key and commit. If step 1 found 500 matches, repeat steps 1-2.
-DELETE FROM order_events WHERE id IN (101, 102, 103);
+-- 2. Delete them by primary key, up to 500 IDs at a time, committing after each delete.
+DELETE FROM order_events WHERE id IN (:ids);
+
+-- Repeat steps 1-2 until step 1 finds no rows.
 ```
+
+`:ids` stands for each group of up to 500 IDs from step 1. Pass it using your database driver's list or placeholder syntax. Looking up more IDs than you delete at once saves repeated lookups while keeping each transaction short.
 
 Commit after each batch, and run the lookup on the primary, since a lagging replica can return rows that you've already deleted. Keep the two steps separate: at the default isolation level, combining them into `INSERT ... SELECT` or a joined delete makes [the read take locks too](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html).
 
