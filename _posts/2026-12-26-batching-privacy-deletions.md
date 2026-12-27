@@ -53,7 +53,7 @@ For DynamoDB, start at around 100 items per second for each table, and raise it 
 
 A batch that finishes doesn't prove that every request in it did, since new rows may have arrived while it ran. The job must record the deletion status of each request in each data store:
 
-1. **Before deleting,** record which customers have rows. Once the rows are gone, you can't tell a completed deletion from one that never matched anything.
+1. **Before deleting,** recheck legal holds and retention exceptions, then record which customers have rows. Once the rows are gone, you can't tell a completed deletion from one that never matched anything.
 2. **Delete** in batches.
 3. **After deleting,** mark a request as successful only if no rows remain, and every replica serving reads has caught up.
 
@@ -191,15 +191,18 @@ Efficient batching matters most during a backfill. When a service [onboards to d
 
 ## Checklist for each batch job
 
-1. Is the deletion key indexed, and does the query plan confirm that the job uses it? For Redshift, do requests share a scan?
-2. How many requests does each run cover, and how many rows does each transaction delete?
-3. Which metrics pause the job, and what resumes it?
-4. If the job stops halfway, can it safely run again?
-5. Are child rows deleted and checked before their parents?
-6. Is each request tracked until a check confirms that no rows remain?
-7. Does a backfill have its own capacity, separate from new requests?
+Before running a batch job in production:
 
-Group as many requests as you can, then let the engine decide how much to delete at once.
+1. Index the deletion key, and confirm with the query plan that the job uses it. For Redshift, group requests to share a scan instead.
+2. Set how many requests each run covers, and how many rows each transaction deletes. For DynamoDB, set a rate limit.
+3. Choose which metrics pause the job, and the levels at which it pauses and resumes.
+4. Recheck legal holds and retention exceptions just before each delete.
+5. Test that the job can stop halfway and safely run again.
+6. Delete and check child rows before their parents.
+7. Track each request until a check confirms that no rows remain.
+8. Give backfills their own capacity, separate from new requests.
+
+Group requests to share the work of finding rows, then size each delete for what the engine can safely handle.
 
 ## Posts in this series
 
