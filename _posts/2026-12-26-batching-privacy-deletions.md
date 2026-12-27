@@ -149,7 +149,7 @@ LIMIT 500;
 DELETE FROM order_events WHERE id IN (101, 102, 103);
 ```
 
-Run each lookup and corresponding DELETE in a short transaction, committing before starting the next batch. Avoid wrapping the entire deletion loop in one transaction. Run against the primary, since a lagging replica can return rows that you've already deleted. Don't combine the two steps into `INSERT ... SELECT` or a joined delete at the default isolation level, because [the read then takes locks too](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html).
+Commit after each batch, and run the lookup on the primary, since a lagging replica can return rows that you've already deleted. Keep the two steps separate: at the default isolation level, combining them into `INSERT ... SELECT` or a joined delete makes [the read take locks too](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-locks-set.html).
 
 ### Redshift
 
