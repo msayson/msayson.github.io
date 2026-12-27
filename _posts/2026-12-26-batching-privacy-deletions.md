@@ -186,7 +186,7 @@ Efficient batching matters most during a backfill. When a service [onboards to d
 ![Diagram of a backfill running separately from new requests: a small run is timed, and the backfill scales up only while the data store is healthy, while new requests keep reserved capacity](/images/20261226_BackfillSeparateFromNewRequests.svg)
 
 * **Keep new requests separate.** Give them their own queue or reserved capacity so that the backfill doesn't make them late too.
-* **Measure before scaling up.** Time a small run, use it to estimate how long the full backlog will take, and increase the number of requests per run while production metrics stay healthy. Deleting 500 million rows at 1,000 rows a second takes about six days, before any pauses. If the estimate runs past your deadline, raise it with your privacy team early, and process the oldest requests first.
+* **Measure before scaling up.** Time a small run, use it to estimate how long the full backlog will take, and increase the number of requests per run while production metrics stay healthy. If the estimate runs past your deadline, raise it with your privacy team early, and process the oldest requests first.
 * **Pause when production is under strain.** Shopify [deleted over 5 billion MySQL records](https://shopify.engineering/how-an-intern-released-3-terabytes-worth-of-storage-before-bfcm) with a job that worked in small chunks, checked database health after each one, and paused automatically until the database recovered. At its peak, it deleted about six million records a minute.
 
 ## Checklist for each batch job
