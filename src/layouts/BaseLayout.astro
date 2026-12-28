@@ -4,9 +4,10 @@ import GithubLink from "../components/GithubLink.astro";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title = "Mark Sayson", description = "Notes on privacy engineering and distributed system verification." } = Astro.props;
+const { title = "Mark Sayson", description = "Notes on privacy engineering and distributed system verification.", noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, "https://www.marksayson.com").href;
 ---
 
@@ -18,7 +19,13 @@ const canonical = new URL(Astro.url.pathname, "https://www.marksayson.com").href
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="stylesheet" href="/css/main.css" />
-    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )
+    }
     <link
       rel="alternate"
       type="application/rss+xml"

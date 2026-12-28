@@ -21,6 +21,15 @@ const postUrls = new Map(
     return [id, `/blog/${slug}/`];
   }),
 );
+const filenamesByUrl = new Map();
+for (const name of sourceFiles) {
+  const url = postUrls.get(name.replace(/\.(md|markdown)$/, ""));
+  const existingName = filenamesByUrl.get(url);
+  if (existingName) {
+    throw new Error(`Duplicate post URL ${url}: ${existingName} and ${name}`);
+  }
+  filenamesByUrl.set(url, name);
+}
 const redirectMap = new Map();
 
 function escapeHtml(value) {

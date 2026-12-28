@@ -78,6 +78,48 @@ test("required static resources and RSS feed are generated", async () => {
   assert.match(searchPage, /href="\/pagefind\/pagefind-component-ui\.css"/);
 });
 
+test("every page has one canonical URL matching its path and the sitemap", async () => {
+  const canonicalUrls = [];
+  for (const filename of await collectHtml(outputDirectory)) {
+    const relativePath = path
+      .relative(outputDirectory, filename)
+      .split(path.sep)
+      .join("/");
+    if (relativePath === "404.html") continue;
+
+    const html = await readFile(filename, "utf8");
+    const canonicals = [
+      ...html.matchAll(/<link rel="canonical" href="([^"]*)"/g),
+    ].map((match) => match[1]);
+    const expected = `https://www.marksayson.com/${relativePath.replace(/index\.html$/, "")}`;
+    assert.deepEqual(canonicals, [expected], relativePath);
+    canonicalUrls.push(expected);
+  }
+
+  const sitemap = await readOutput("sitemap-0.xml");
+  const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(sitemapUrls.sort(), canonicalUrls.sort());
+});
+
+test("robots.txt references the generated sitemap index", async () => {
+  assert.match(
+    await readOutput("robots.txt"),
+    /^Sitemap: https:\/\/www\.marksayson\.com\/sitemap-index\.xml$/m,
+  );
+  assert.match(
+    await readOutput("sitemap-index.xml"),
+    /<loc>https:\/\/www\.marksayson\.com\/sitemap-0\.xml<\/loc>/,
+  );
+});
+
+test("404 page is not indexable and has no canonical URL", async () => {
+  const html = await readOutput("404.html");
+  assert.match(html, /<meta name="robots" content="noindex"/);
+  assert.doesNotMatch(html, /rel="canonical"/);
+});
+
 test("rendered pages contain no unconverted Jekyll syntax", async () => {
   const htmlFiles = await collectHtml(outputDirectory);
   let renderedTableCount = 0;
