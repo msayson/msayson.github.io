@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import matter from "gray-matter";
@@ -131,11 +131,48 @@ function transformPostBody(body, data, filename, infoSecTableOfContents) {
   return transformed;
 }
 
-await rm(generatedPostsDirectory, { recursive: true, force: true });
+// The dev server watches the generated files, and loses its posts if they are
+// deleted and recreated. Only touch files that actually changed.
+async function writeIfChanged(filename, content) {
+  const existing = await readFile(filename, "utf8").catch(() => undefined);
+  if (existing !== content) await writeFile(filename, content, "utf8");
+}
+
+async function copyChangedFiles(source, target) {
+  await cp(source, target, {
+    recursive: true,
+    force: true,
+    preserveTimestamps: true,
+    filter: async (from, to) => {
+      const [fromStat, toStat] = await Promise.all([
+        stat(from),
+        stat(to).catch(() => undefined),
+      ]);
+      return (
+        fromStat.isDirectory() ||
+        !toStat ||
+        fromStat.size !== toStat.size ||
+        Math.abs(fromStat.mtimeMs - toStat.mtimeMs) > 1
+      );
+    },
+  });
+}
+
+async function removeStaleFiles(directory, expectedNames) {
+  for (const name of await readdir(directory)) {
+    if (!expectedNames.has(name)) {
+      await rm(path.join(directory, name), { recursive: true, force: true });
+    }
+  }
+}
+
+const generatedImagesDirectory = path.join(generatedPostsDirectory, "images");
 await mkdir(generatedPostsDirectory, { recursive: true });
-await cp(imageAssetsDirectory, path.join(generatedPostsDirectory, "images"), {
-  recursive: true,
-});
+await copyChangedFiles(imageAssetsDirectory, generatedImagesDirectory);
+await removeStaleFiles(
+  generatedImagesDirectory,
+  new Set(await readdir(imageAssetsDirectory)),
+);
 
 const infoSecTableOfContents = (
   await readFile(
@@ -154,10 +191,9 @@ for (const filename of sourceFiles) {
     infoSecTableOfContents,
   );
   const generated = matter.stringify(body, parsed.data);
-  await writeFile(
+  await writeIfChanged(
     path.join(generatedPostsDirectory, filename.replace(/\.(md|markdown)$/, ".md")),
     generated,
-    "utf8",
   );
 
   const target = postUrls.get(filename.replace(/\.(md|markdown)$/, ""));
@@ -167,6 +203,14 @@ for (const filename of sourceFiles) {
   }
 }
 
+await removeStaleFiles(
+  generatedPostsDirectory,
+  new Set([
+    "images",
+    ...sourceFiles.map((name) => name.replace(/\.(md|markdown)$/, ".md")),
+  ]),
+);
+
 for (const page of [2, 3, 4]) {
   addJekyllRedirect(`/page${page}`, "/blog/");
 }
@@ -174,32 +218,27 @@ addJekyllRedirect("/categories", "/blog/categories/");
 
 await mkdir(path.join(publicDirectory, "images"), { recursive: true });
 await mkdir(path.join(publicDirectory, "css"), { recursive: true });
-await cp(imageAssetsDirectory, path.join(publicDirectory, "images"), {
-  recursive: true,
-  force: true,
-});
-await cp(path.join(root, "css", "fonts"), path.join(publicDirectory, "css", "fonts"), {
-  recursive: true,
-  force: true,
-});
+await copyChangedFiles(imageAssetsDirectory, path.join(publicDirectory, "images"));
+await copyChangedFiles(
+  path.join(root, "css", "fonts"),
+  path.join(publicDirectory, "css", "fonts"),
+);
 const scssPath = path.join(root, "css", "main.scss");
 const scss = await readFile(scssPath, "utf8");
-await writeFile(
+await writeIfChanged(
   path.join(publicDirectory, "css", "main.css"),
   sass.compileString(scss, {
     url: pathToFileURL(scssPath),
     loadPaths: [path.join(root, "_sass")],
   }).css,
-  "utf8",
 );
 await cp(path.join(root, "_headers"), path.join(publicDirectory, "_headers"));
-await writeFile(
+await writeIfChanged(
   path.join(publicDirectory, "_redirects"),
   [...redirectMap]
     .sort(([sourceA], [sourceB]) => sourceA.localeCompare(sourceB))
     .map(([source, target]) => `${source} ${target} 301`)
     .join("\n") + "\n",
-  "utf8",
 );
 
 console.log(
