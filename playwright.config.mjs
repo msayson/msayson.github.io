@@ -21,6 +21,6 @@ export default defineConfig({
     command: "npm run preview -- --host 127.0.0.1 --port 4322 --strictPort --ignore-lock",
     url: "http://127.0.0.1:4322/",
     reuseExistingServer: !process.env.CI,
-    timeout: 90_000,
+    timeout: 30_000,
   },
 });
