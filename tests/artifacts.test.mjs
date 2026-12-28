@@ -167,6 +167,12 @@ test("rendered pages contain no unconverted Jekyll syntax", async () => {
   );
 });
 
+test("included HTML is not rendered as a code block", async () => {
+  const page = await readOutput("blog/information-security-principles/index.html");
+  assert.match(page, /<h3\b[^>]*>Goals of information security<\/h3>/);
+  assert.doesNotMatch(page, /&lt;div\b/);
+});
+
 test("blog excerpt images resolve to usable sources", async () => {
   const page = await readOutput("blog/page7/index.html");
   for (const imageName of [

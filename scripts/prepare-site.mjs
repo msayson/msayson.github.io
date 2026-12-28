@@ -174,12 +174,16 @@ await removeStaleFiles(
   new Set(await readdir(imageAssetsDirectory)),
 );
 
+// Markdown ends an HTML block at a blank line, and renders indented HTML after it
+// as a code block, so remove blank lines.
 const infoSecTableOfContents = (
   await readFile(
     path.join(root, "src", "content", "info-sec-principles-table-of-contents.html"),
     "utf8",
   )
-).trim();
+)
+  .trim()
+  .replace(/\n(?:[ \t]*\r?\n)+/g, "\n");
 
 for (const filename of sourceFiles) {
   const source = await readFile(path.join(postsDirectory, filename), "utf8");
