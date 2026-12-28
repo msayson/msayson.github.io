@@ -207,15 +207,3 @@ Before running a batch job in production:
 8. Give backfills their own capacity, separate from new requests.
 
 Group requests to share the work of finding rows, then size each delete for what the engine can safely handle.
-
-## Posts in this series
-
-1. [Why data deletion is still an unsolved infrastructure problem]({% post_url 2026-05-30-why-data-deletion-is-still-unsolved %})
-2. [Why deletion means different things in different systems]({% post_url 2026-06-03-why-deletion-means-different-things %})
-3. [Gaps in data deletion verification and auditability]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %})
-4. [Deletion is not always deletion: retention exceptions and competing obligations]({% post_url 2026-06-20-deletion-is-not-always-deletion %})
-5. [Deleted and back again: mitigating unintended data resurrection]({% post_url 2026-08-30-mitigating-personal-data-resurrection %})
-6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
-7. [Delete without breaking prod: when to stop deleting live and start scheduling]({% post_url 2026-12-13-delete-without-breaking-prod %})
-8. (Current post) How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift
-9. [How to purge deleted personal data from databases and backups]({% post_url 2026-12-27-purging-deleted-data %})

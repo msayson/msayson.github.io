@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { getCollection, render } from "astro:content";
 import BlogListing from "../../components/BlogListing.astro";
+import { deletionGuide, isInDeletionGuide } from "../../data/deletionGuide";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { descriptionFor, formatDate, postUrl, sortPosts } from "../../utils/blog";
 import deletionSuccessDiagram from "../../assets/images/20260612_WhatDeletionSuccessActuallyMeasures.svg";
@@ -51,6 +52,7 @@ export async function getStaticPaths() {
 
 const { post, page, posts, totalPages } = Astro.props;
 const PostContent = post ? (await render(post)).Content : null;
+const inDeletionGuide = post ? isInDeletionGuide(post) : false;
 const renderedPostHtml = post?.rendered?.html ?? "";
 const specialImages = [
   {
@@ -173,6 +175,11 @@ if (contentOffset < renderedPostHtml.length) {
               </span></>
             )}
           </p>
+          {inDeletionGuide && (
+            <p class="post-meta" data-pagefind-ignore>
+              Part of the <a href={deletionGuide.url}>{deletionGuide.linkText}</a>
+            </p>
+          )}
         </header>
         <div class="post-content" itemprop="articleBody">
           {postContentParts.some((part) => part.type === "image") ? postContentParts.map((part) =>
@@ -205,7 +212,11 @@ if (contentOffset < renderedPostHtml.length) {
         </div>
       </article>
       <div class="horizontal-rule"></div>
-      <div id="more-posts-link">
+      <div id="more-posts-link" class="post-footer-links">
+        {inDeletionGuide && (
+          <a class="page-heading" href={deletionGuide.url}>{deletionGuide.linkText}</a>
+        )}
+        {" "}
         <a class="page-heading" href="/blog/">View all posts</a>
       </div>
     </BaseLayout>

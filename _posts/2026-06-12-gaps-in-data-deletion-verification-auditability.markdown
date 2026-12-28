@@ -135,15 +135,3 @@ Privacy tooling often focuses on answering where personal data lives, and whethe
 As architectures evolve, new systems, integrations, and data flows continually expand the scope of deletion obligations. Verification must therefore be continuous rather than point-in-time.
 
 Without system-wide visibility into deletion state and enforcement outcomes, organizations are left validating workflow execution rather than deletion itself, leaving them unable to determine whether customers like Kathy are still being processed.
-
-## Posts in this series
-
-1. [Why data deletion is still an unsolved infrastructure problem]({% post_url 2026-05-30-why-data-deletion-is-still-unsolved %})
-2. [Why deletion means different things in different systems]({% post_url 2026-06-03-why-deletion-means-different-things %})
-3. (Current post) Gaps in data deletion verification and auditability
-4. [Deletion is not always deletion: retention exceptions and competing obligations]({% post_url 2026-06-20-deletion-is-not-always-deletion %})
-5. [Deleted and back again: mitigating unintended data resurrection]({% post_url 2026-08-30-mitigating-personal-data-resurrection %})
-6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
-7. [Delete without breaking prod: when to stop deleting live and start scheduling]({% post_url 2026-12-13-delete-without-breaking-prod %})
-8. [How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift]({% post_url 2026-12-26-batching-privacy-deletions %})
-9. [How to purge deleted personal data from databases and backups]({% post_url 2026-12-27-purging-deleted-data %})

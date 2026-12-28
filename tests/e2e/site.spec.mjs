@@ -26,6 +26,15 @@ test("home page links to featured posts and the blog index", async ({ page }) =>
   ).toHaveAttribute("href", "/blog/");
 });
 
+test("home page opens the data deletion guide", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Data Deletion Engineering Guide" }).click();
+  await expect(page).toHaveURL(/\/blog\/data-deletion\/$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Data deletion engineering" }),
+  ).toBeVisible();
+});
+
 test("blog pagination and category navigation work", async ({ page }) => {
   await page.goto("/blog/");
   await expect(page.getByRole("heading", { name: "Posts" })).toBeVisible();

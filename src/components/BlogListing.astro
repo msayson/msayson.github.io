@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { deletionGuide } from "../data/deletionGuide";
 import type { BlogPost } from "../utils/blog";
 import { excerptHtml, formatDate, postUrl } from "../utils/blog";
 
@@ -33,6 +34,7 @@ function featuredImageFor(post: BlogPost): ImageMetadata | undefined {
 <div class="home">
   <h1 class="page-heading">Posts</h1>
   <p><a class="page-link" href="/blog/categories/">View Categories</a></p>
+  <p>Guide: <a href={deletionGuide.url}>{deletionGuide.title}</a></p>
 
   <ul class="post-list">
     {

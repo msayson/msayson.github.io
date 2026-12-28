@@ -120,6 +120,25 @@ test("404 page is not indexable and has no canonical URL", async () => {
   assert.doesNotMatch(html, /rel="canonical"/);
 });
 
+test("deletion guide and its posts link to each other", async () => {
+  const guide = await readOutput("blog/data-deletion/index.html");
+  const postsDirectory = path.join(root, "_posts");
+  const slugs = new Set();
+  for (const name of await readdir(postsDirectory)) {
+    const source = await readFile(path.join(postsDirectory, name), "utf8");
+    if (/^categories:.*\bright-to-be-forgotten\b/m.test(source)) {
+      slugs.add(name.replace(/^\d{4}-\d{2}-\d{2}-|\.(?:md|markdown)$/g, ""));
+    }
+  }
+  assert.ok(slugs.size >= 9, "expected the full deletion series");
+
+  for (const slug of slugs) {
+    assert.ok(guide.includes(`href="/blog/${slug}/"`), `guide is missing ${slug}`);
+    const post = await readOutput(`blog/${slug}/index.html`);
+    assert.ok(post.includes('href="/blog/data-deletion/"'), `${slug} is missing guide link`);
+  }
+});
+
 test("rendered pages contain no unconverted Jekyll syntax", async () => {
   const htmlFiles = await collectHtml(outputDirectory);
   let renderedTableCount = 0;

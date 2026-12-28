@@ -263,6 +263,49 @@
     }
 }
 
+/**
+ * Topic guides
+ */
+.guide-hub {
+    border-top: 1px solid $grey-color-light;
+    margin-top: $spacing-unit;
+    padding-top: $spacing-unit;
+
+    h2 {
+        margin-bottom: 5px;
+    }
+
+    h3 {
+        font-size: 20px;
+        line-height: 1.3;
+        margin-bottom: 5px;
+    }
+}
+
+.guide-hub-summary {
+    color: $grey-color-dark;
+}
+
+.guide-posts {
+    list-style: none;
+    margin: 20px 0 0;
+
+    > li:not(:last-child) {
+        margin-bottom: 20px;
+    }
+
+    p {
+        margin-bottom: 0;
+    }
+}
+
+
+.post-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px $spacing-unit;
+}
+
 
 #profile-picture {
     text-align: center;

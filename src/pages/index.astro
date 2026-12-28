@@ -1,12 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { deletionGuide } from "../data/deletionGuide";
 import { excerptHtml, formatDate, postUrl, sortPosts } from "../utils/blog";
 import { getCollection } from "astro:content";
 
 const posts = sortPosts(await getCollection("posts"));
 const featuredSlugs = [
   "delete-without-breaking-prod",
-  "modeling-the-deletion-graph",
   "mitigating-personal-data-resurrection",
   "gaps-in-data-deletion-verification-auditability",
   "aws-organizations",
@@ -23,8 +23,13 @@ const featuredPosts = featuredSlugs.map((slug) => {
   <div class="introduction">
     <p>
       Senior software engineer and tech lead building security and privacy
-      infrastructure for distributed systems. My recent posts focus on system
-      design, privacy engineering, and data deletion.
+      infrastructure for distributed systems. I write about system design and
+      privacy engineering.
+    </p>
+    <p>
+      I'm also building a <a href={deletionGuide.url}>{deletionGuide.linkText}</a>,
+      a growing set of posts on how to run a privacy deletion program, from
+      defining what "deleted" means to deleting safely in production.
     </p>
   </div>
 

@@ -1,0 +1,81 @@
+---
+import { getCollection } from "astro:content";
+import {
+  deletionGuide,
+  deletionHubs,
+  deletionLifecycle,
+} from "../../data/deletionGuide";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { postUrl } from "../../utils/blog";
+
+const posts = await getCollection("posts");
+function findPost(slug: string) {
+  const post = posts.find((entry) => entry.id === slug);
+  if (!post) throw new Error(`Deletion guide post not found: ${slug}`);
+  return post;
+}
+
+const lifecycle = deletionLifecycle.map((step) => ({
+  ...step,
+  posts: step.posts.map(({ slug, label }) => ({ url: postUrl(findPost(slug)), label })),
+}));
+const hubs = deletionHubs.map((hub) => ({
+  ...hub,
+  posts: hub.posts.map(({ slug, summary }) => ({ post: findPost(slug), summary })),
+}));
+---
+
+<BaseLayout title={deletionGuide.title} description={deletionGuide.description}>
+  <article class="post" data-pagefind-body>
+    <header class="post-header">
+      <h1 class="post-title">{deletionGuide.title}</h1>
+    </header>
+
+    <div class="post-content">
+      <p>
+        Deleting a customer's data sounds simple until it's spread across
+        application databases, event streams, warehouses, caches, and backups. A
+        reliable deletion program has to find that data, delete it safely, prove
+        it's gone, and keep it from coming back. This guide is for the privacy
+        specialists and engineers building one.
+      </p>
+
+      <h2 id="lifecycle">The deletion lifecycle</h2>
+      <ol>
+        {
+          lifecycle.map((step) => (
+            <li>
+              <strong>{step.name}</strong> {step.summary}:{" "}
+              {step.posts.map(({ url, label }, index) => (
+                <Fragment>{index > 0 && ", "}<a href={url}>{label}</a></Fragment>
+              ))}
+            </li>
+          ))
+        }
+      </ol>
+
+      {
+        hubs.map((hub) => (
+          <section class="guide-hub" aria-labelledby={hub.id}>
+            <h2 id={hub.id}>{hub.title}</h2>
+            <p class="guide-hub-summary">{hub.summary}</p>
+            <ul class="guide-posts">
+              {hub.posts.map(({ post, summary }) => (
+                <li>
+                  <h3>
+                    <a href={postUrl(post)}>{post.data.title}</a>
+                  </h3>
+                  <p>{summary}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </article>
+  <div class="horizontal-rule"></div>
+  <div id="more-posts-link">
+    <a class="page-heading" href="/blog/">View all posts</a>
+  </div>
+</BaseLayout>

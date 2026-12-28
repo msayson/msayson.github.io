@@ -200,15 +200,3 @@ Before onboarding a dataset at all, ask whether the service needs the personal d
 If live deletion is cheap for a data store and doesn't cause contention, start there since it's simplest to build. Everywhere else, hide the data first and move deletions to scheduled batches that back off when throttled, so production stays healthy and you still meet the deadline.
 
 In the next post, I'll look at [how to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift]({% post_url 2026-12-26-batching-privacy-deletions %}).
-
-## Posts in this series
-
-1. [Why data deletion is still an unsolved infrastructure problem]({% post_url 2026-05-30-why-data-deletion-is-still-unsolved %})
-2. [Why deletion means different things in different systems]({% post_url 2026-06-03-why-deletion-means-different-things %})
-3. [Gaps in data deletion verification and auditability]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %})
-4. [Deletion is not always deletion: retention exceptions and competing obligations]({% post_url 2026-06-20-deletion-is-not-always-deletion %})
-5. [Deleted and back again: mitigating unintended data resurrection]({% post_url 2026-08-30-mitigating-personal-data-resurrection %})
-6. [Model a deletion graph, but don't execute it]({% post_url 2026-09-26-modeling-the-deletion-graph %})
-7. (Current post) Delete without breaking prod: when to stop deleting live and start scheduling
-8. [How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift]({% post_url 2026-12-26-batching-privacy-deletions %})
-9. [How to purge deleted personal data from databases and backups]({% post_url 2026-12-27-purging-deleted-data %})
