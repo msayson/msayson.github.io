@@ -5,7 +5,13 @@ import { getCollection, render } from "astro:content";
 import BlogListing from "../../components/BlogListing.astro";
 import { deletionGuide, isInDeletionGuide } from "../../data/deletionGuide";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { descriptionFor, formatDate, postUrl, sortPosts } from "../../utils/blog";
+import {
+  categoriesFor,
+  categoryUrl,
+  descriptionFor,
+  formatDate,
+  sortPosts,
+} from "../../utils/blog";
 import deletionSuccessDiagram from "../../assets/images/20260612_WhatDeletionSuccessActuallyMeasures.svg";
 import deletionRequestPathDiagram from "../../assets/images/20260530_TypicalDataFlowBehindDeletionRequestExcalidraw.svg";
 import costExplorerScreenshot from "../../assets/images/20250510_CostExplorer.png";
@@ -173,6 +179,11 @@ if (contentOffset < renderedPostHtml.length) {
               <> • <span itemprop="author" itemscope itemtype="http://schema.org/Person">
                 <span itemprop="name">{post.data.author}</span>
               </span></>
+            )}
+            {categoriesFor(post).length > 0 && (
+              <span data-pagefind-ignore> • {categoriesFor(post).map((category, index) => (
+                <>{index > 0 && ", "}<a href={categoryUrl(category)}>{category}</a></>
+              ))}</span>
             )}
           </p>
           {inDeletionGuide && (

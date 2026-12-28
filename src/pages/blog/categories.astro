@@ -24,7 +24,7 @@ const categories = [...categoryMap].sort(([a], [b]) => a.localeCompare(b));
       {
         categories.map(([category, categoryPosts]) => (
           <>
-            <h2>
+            <h2 id={category}>
               {category} ({categoryPosts.length})
             </h2>
             <ul class="post-list">

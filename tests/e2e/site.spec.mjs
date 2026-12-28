@@ -42,9 +42,16 @@ test("blog pagination and category navigation work", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Blog pages" })).toBeVisible();
   await page.getByRole("link", { name: "Older »" }).click();
   await expect(page).toHaveURL(/\/blog\/page2\/$/);
-  await page.getByRole("link", { name: "View Categories" }).click();
+  await page.getByRole("link", { name: "Posts by Category" }).click();
   await expect(page).toHaveURL(/\/blog\/categories\/$/);
   await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
+});
+
+test("post categories link to their section of the categories page", async ({ page }) => {
+  await page.goto("/blog/aws-organizations/");
+  await page.locator(".post-header").getByRole("link", { name: "aws", exact: true }).click();
+  await expect(page).toHaveURL(/\/blog\/categories\/#aws$/);
+  await expect(page.getByRole("heading", { name: /^aws \(\d+\)$/ })).toBeInViewport();
 });
 
 test("blog post titles navigate to their articles", async ({ page }) => {

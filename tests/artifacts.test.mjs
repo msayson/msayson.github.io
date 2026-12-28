@@ -167,6 +167,22 @@ test("rendered pages contain no unconverted Jekyll syntax", async () => {
   );
 });
 
+test("post category links match sections on the categories page", async () => {
+  const categoriesPage = await readOutput("blog/categories/index.html");
+  const ids = new Set(
+    [...categoriesPage.matchAll(/<h2 id="([^"]+)"/g)].map((match) => match[1]),
+  );
+  const linked = new Set();
+  for (const filename of await collectHtml(path.join(outputDirectory, "blog"))) {
+    const html = await readFile(filename, "utf8");
+    for (const match of html.matchAll(/href="\/blog\/categories\/#([^"]+)"/g)) {
+      linked.add(match[1]);
+    }
+  }
+  assert.ok(ids.size > 0);
+  assert.deepEqual([...linked].sort(), [...ids].sort());
+});
+
 test("included HTML is not rendered as a code block", async () => {
   const page = await readOutput("blog/information-security-principles/index.html");
   assert.match(page, /<h3\b[^>]*>Goals of information security<\/h3>/);

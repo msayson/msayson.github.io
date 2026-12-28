@@ -25,6 +25,10 @@ export function categoriesFor(post: BlogPost): string[] {
   return categories?.split(/\s+/).filter(Boolean) ?? [];
 }
 
+export function categoryUrl(category: string): string {
+  return `/blog/categories/#${category}`;
+}
+
 export function excerptHtml(post: BlogPost): string {
   let excerpt = post.data.excerpt;
   if (!excerpt) {
