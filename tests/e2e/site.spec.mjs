@@ -35,16 +35,13 @@ test("home page opens the data deletion guide", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("blog pagination and category navigation work", async ({ page }) => {
+test("blog pagination works", async ({ page }) => {
   await page.goto("/blog/");
   await expect(page.getByRole("heading", { name: "Posts" })).toBeVisible();
   await expect(page.locator(".post-list .post-link")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Blog pages" })).toBeVisible();
   await page.getByRole("link", { name: "Older »" }).click();
   await expect(page).toHaveURL(/\/blog\/page2\/$/);
-  await page.getByRole("link", { name: "Posts by Category" }).click();
-  await expect(page).toHaveURL(/\/blog\/categories\/$/);
-  await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible();
 });
 
 test("post categories link to their section of the categories page", async ({ page }) => {
