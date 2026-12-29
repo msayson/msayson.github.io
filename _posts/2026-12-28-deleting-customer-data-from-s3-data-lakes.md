@@ -50,7 +50,7 @@ If each customer's activity is concentrated in fewer files, a batch touches fewe
 
 Once a batch touches nearly every file, the cost depends on how much data is stored, not how many customers are deleted. If requests arrive every day, a nightly job can end up rewriting most of the shared files every night. With 5 PB of shared files, that's up to 150 PB a month, compared with about 22 PB for a weekly run that deletes the same customers.
 
-For organizations storing petabytes, running at most weekly is usually the right starting point. As stored data, request volume, or a backlog grows, add more requests to each run instead of running more often. Your deletion budget limits how far apart those runs can be. A weekly run deletes each request within 7 days, which fits the [30-day budget]({% post_url 2026-12-13-delete-without-breaking-prod %}#work-backwards-from-the-deadline) from an earlier post, as long as the data is hidden in the meantime.
+For petabyte-scale lakes where each batch touches most shared files, running at most weekly is usually a good starting point. As stored data, request volume, or a backlog grows, add more requests to each run instead of running more often. Your deletion budget limits how far apart those runs can be. A weekly run deletes each request within 7 days, which fits the [30-day budget]({% post_url 2026-12-13-delete-without-breaking-prod %}#work-backwards-from-the-deadline) from an earlier post, as long as the data is hidden in the meantime.
 
 Leave time for the purge too. With default settings, [S3 Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-considerations.html) can keep deleted data for another 15 days: 5 until snapshots expire, then 10 until the files are removed. With a weekly run, that's up to 22 days before counting run and compaction time. You can shorten these to as little as one hour and one day, but that leaves less time to recover from a bad delete, and the file removal setting applies to the whole table bucket. Delta Lake's [`VACUUM`](https://docs.delta.io/latest/delta-utility.html) keeps files for 7 days by default, and you have to schedule it yourself.
 
@@ -130,9 +130,9 @@ This applies to plain files, and to Iceberg and Delta Lake tables stored in your
 
 ## Check that it worked
 
-1. **After the delete,** query for the batch's customer IDs in every table and location. They should return no rows.
+1. **After the delete,** query for the batch's customer IDs in every table and location, including exports and derived tables. They should return no rows.
 2. **For plain files,** confirm that staging and backup copies are gone, and any originals left behind by a merge.
-3. **After the purge,** confirm that table snapshots and object versions from before the delete are gone, including in replica buckets.
+3. **After the purge,** confirm that table snapshots, replaced data files, and object versions from before the delete are gone, including in replica buckets. A table query can return no rows while the original files are still readable in S3.
 
 ## Checklist
 
