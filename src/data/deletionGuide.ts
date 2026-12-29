@@ -41,6 +41,7 @@ export const deletionLifecycle: LifecycleStep[] = [
     posts: [
       { slug: "delete-without-breaking-prod", label: "live or scheduled" },
       { slug: "batching-privacy-deletions", label: "batching" },
+      { slug: "deleting-customer-data-from-s3-data-lakes", label: "S3 data lakes" },
     ],
   },
   {
@@ -122,6 +123,11 @@ export const deletionHubs: GuideHub[] = [
         slug: "batching-privacy-deletions",
         summary:
           "Database-specific approaches to indexing, batch sizing, transactions, throughput, and backfills.",
+      },
+      {
+        slug: "deleting-customer-data-from-s3-data-lakes",
+        summary:
+          "Delete from Parquet, Iceberg, and Delta Lake files that many customers share, without constant rewrites or leftover copies.",
       },
       {
         slug: "purging-deleted-data",
