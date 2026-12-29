@@ -1,7 +1,7 @@
 import type { BlogPost } from "../utils/blog";
 
 export const deletionGuide = {
-  title: "Data deletion engineering",
+  title: "Data Deletion Engineering Guide",
   linkText: "Data Deletion Engineering Guide",
   url: "/blog/data-deletion/",
   description:
