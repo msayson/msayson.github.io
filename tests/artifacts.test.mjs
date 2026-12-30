@@ -190,7 +190,7 @@ test("included HTML is not rendered as a code block", async () => {
 });
 
 test("blog excerpt images resolve to usable sources", async () => {
-  const page = await readOutput("blog/page7/index.html");
+  const page = await readOutput("blog/page8/index.html");
   for (const imageName of [
     "20160606_terrykimura_stuffedanimals_facialrecognition.jpg",
     "20160606_vislab_followingaperson.jpg",
