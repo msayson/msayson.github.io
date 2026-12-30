@@ -2,7 +2,7 @@
 layout: post
 title: "Deleted and back again: mitigating unintended data resurrection"
 date: 2026-08-30 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: A persistent challenge in complex data architectures is keeping data that is subject to deletion from continuing to resurface, as systems re-ingest and propagate data even after executing a deletion request.
 ---
 

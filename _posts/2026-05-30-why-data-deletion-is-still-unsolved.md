@@ -2,7 +2,7 @@
 layout: post
 title: "Why data deletion is still an unsolved infrastructure problem"
 date: 2026-05-30 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Customer data may span hundreds of services, datasets, and integrations. Deleting it consistently requires coordinating execution, validation, and auditability across distributed systems, not just propagating a privacy request."
 ---
 

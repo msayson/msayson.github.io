@@ -2,7 +2,7 @@
 layout: post
 title: "Deletion is not always deletion: retention exceptions and competing obligations"
 date: 2026-06-20 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: One of the more surprising aspects of privacy engineering is how many different deletion and retention requirements can apply to the same customer data. A single deletion request may result in immediate deletion in some systems, multi-year retention in others, and event-driven retention in cases such as legal holds.
 ---
 

@@ -126,7 +126,7 @@ test("deletion guide and its posts link to each other", async () => {
   const slugs = new Set();
   for (const name of await readdir(postsDirectory)) {
     const source = await readFile(path.join(postsDirectory, name), "utf8");
-    if (/^categories:.*\bright-to-be-forgotten\b/m.test(source)) {
+    if (/^categories:.*\bprivacy-engineering\b/m.test(source)) {
       slugs.add(name.replace(/^\d{4}-\d{2}-\d{2}-|\.(?:md|markdown)$/g, ""));
     }
   }

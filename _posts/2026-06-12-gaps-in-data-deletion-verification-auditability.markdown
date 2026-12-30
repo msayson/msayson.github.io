@@ -2,7 +2,7 @@
 layout: post
 title: "Gaps in data deletion verification and auditability"
 date: 2026-06-12 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Most deletion programs can prove a request was processed. Far fewer can prove that personal data was actually removed everywhere it existed and remained absent over time."
 ---
 

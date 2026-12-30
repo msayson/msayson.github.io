@@ -2,7 +2,7 @@
 layout: post
 title: "Why deletion means different things in different systems"
 date: 2026-06-03 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "A deletion request may succeed in every system yet produce different outcomes across databases, data warehouses, search indexes, and event streams. Effective deletion begins with defining what \"delete\" means in each system."
 ---
 

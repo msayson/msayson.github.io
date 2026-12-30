@@ -2,7 +2,7 @@
 layout: post
 title: "How to purge deleted personal data from databases and backups"
 date: 2026-12-27 18:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Deleted customer data can remain in backups, logs, streams, and views. Here's how to purge it in DynamoDB, PostgreSQL, MySQL, and Redshift."
 ---
 

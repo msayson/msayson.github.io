@@ -2,7 +2,7 @@
 layout: post
 title: "Model a deletion graph, but don't execute it"
 date: 2026-09-26 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Modeling deletion as a dependency graph sounds good in theory. In practice, enforcing that ordering quickly becomes a nightmare, but mapping the graph is still useful: it reveals fundamental problems and helps prioritize next steps for your deletion program."
 ---
 

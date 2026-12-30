@@ -2,7 +2,7 @@
 layout: post
 title: "How to batch privacy deletions in DynamoDB, PostgreSQL, MySQL, and Redshift"
 date: 2026-12-26 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Batching makes privacy deletion more efficient, but the batch size that works for Redshift can cause an outage on PostgreSQL or MySQL. Here's how to index for deletion, size batches, plan backfills, and protect production in DynamoDB, PostgreSQL, MySQL, and Redshift."
 ---
 

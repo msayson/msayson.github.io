@@ -2,7 +2,7 @@
 layout: post
 title: "Delete without breaking prod: when to stop deleting live and start scheduling"
 date: 2026-12-13 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Deleting data as soon as a request arrives is simple, but on busy SQL databases and data warehouses those deletes compete with customer traffic, and a backfill or burst of requests can cause an outage."
 ---
 

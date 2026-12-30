@@ -2,7 +2,7 @@
 layout: post
 title: "How to delete customer data from S3 data lakes without constant rewrites"
 date: 2026-12-28 20:30:00 -0800
-categories: privacy-engineering right-to-be-forgotten
+categories: privacy-engineering
 excerpt: "Deleting one customer from an S3 data lake can mean deleting a few files or rewriting most of the lake. Which one depends on how the files are partitioned. Here's how to delete from each layout, size batches, and make sure the data is really gone."
 ---
 
