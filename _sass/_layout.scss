@@ -286,17 +286,49 @@
     color: $grey-color-dark;
 }
 
-.guide-posts {
+.guide-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
     list-style: none;
     margin: 20px 0 0;
 
-    > li:not(:last-child) {
-        margin-bottom: 20px;
+    @include media-query($on-palm) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.guide-card {
+    // Positioning context for the title link, which covers the whole card
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid $grey-color-light;
+    border-radius: 6px;
+
+    // Every thumbnail gets the same frame, whatever the diagram's proportions
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: contain;
+    }
+
+    h3 a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
     }
 
     p {
         margin-bottom: 0;
     }
+}
+
+.guide-card-text {
+    padding-top: 16px;
 }
 
 

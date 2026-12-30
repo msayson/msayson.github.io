@@ -231,6 +231,10 @@ pre {
     }
 }
 
+.wide-page .wrapper {
+    max-width: calc(#{$wide-content-width} - (#{$spacing-unit} * 2));
+}
+
 
 
 /**

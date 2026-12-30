@@ -5,9 +5,11 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Widens the page, for card grids and other content that needs more room. */
+  wide?: boolean;
 }
 
-const { title = "Mark Sayson", description = "Notes on privacy engineering and distributed system verification.", noindex = false } = Astro.props;
+const { title = "Mark Sayson", description = "Notes on privacy engineering and distributed system verification.", noindex = false, wide = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, "https://www.marksayson.com").href;
 ---
 
@@ -58,7 +60,7 @@ const canonical = new URL(Astro.url.pathname, "https://www.marksayson.com").href
       )
     }
   </head>
-  <body>
+  <body class={wide ? "wide-page" : undefined}>
     <header class="site-header">
       <div class="wrapper">
         <a class="site-title" href="https://www.marksayson.com">Mark Sayson</a>

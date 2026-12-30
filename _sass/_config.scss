@@ -17,6 +17,8 @@ $grey-color-light: color.adjust($grey-color, $lightness: 40%);
 $grey-color-dark: color.adjust($grey-color, $lightness: -25%);
 
 $content-width: 800px;
+// Includes 30px of page padding on each side
+$wide-content-width: 1145px;
 
 $on-palm: 600px;
 $on-laptop: 800px;

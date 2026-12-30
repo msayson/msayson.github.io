@@ -12,7 +12,10 @@ interface GuideHub {
   id: string;
   title: string;
   summary: string;
-  posts: { slug: string; summary: string }[];
+  // `image` is a file in src/assets/images/, shown as the post's thumbnail.
+  // `crop` fills the thumbnail from this object-position instead of fitting the
+  // whole image, for diagrams too tall to read at thumbnail size.
+  posts: { slug: string; summary: string; image: string; crop?: string }[];
 }
 
 interface LifecycleStep {
@@ -72,16 +75,20 @@ export const deletionHubs: GuideHub[] = [
     posts: [
       {
         slug: "why-data-deletion-is-still-unsolved",
+        image: "20260530_TypicalDataFlowBehindDeletionRequestExcalidraw.svg",
+        crop: "50% 72%",
         summary:
           "Why a simple request becomes a coordination problem across services, datasets, and teams. Start here if you're new to the topic.",
       },
       {
         slug: "why-deletion-means-different-things",
+        image: "20260608_SoftDeletionComplianceGapExcalidraw.svg",
         summary:
           "Compare hard deletion, soft deletion, tombstones, anonymization, key destruction, and suppression, and what each is meant to achieve.",
       },
       {
         slug: "deletion-is-not-always-deletion",
+        image: "20260620_OneDeletionRequestMultipleRetentionOutcomes.svg",
         summary:
           "Handle legal holds and other retention requirements, and restrict how retained data is used.",
       },
@@ -94,16 +101,20 @@ export const deletionHubs: GuideHub[] = [
     posts: [
       {
         slug: "modeling-the-deletion-graph",
+        image: "20260926_WhereDeletionOrderMatters.svg",
         summary:
           "Map how personal data flows between systems, and find the few dependencies that really need strict ordering.",
       },
       {
         slug: "gaps-in-data-deletion-verification-auditability",
+        image: "20260612_WhatDeletionSuccessActuallyMeasures.svg",
+        crop: "50% 65%",
         summary:
           "Why a successful workflow doesn't prove data is gone, and what stronger verification looks like.",
       },
       {
         slug: "mitigating-personal-data-resurrection",
+        image: "20260831_OutOfOrderDeletion.svg",
         summary:
           "How upstream systems, event replay, caches, and restored backups bring deleted data back, and the controls that prevent it.",
       },
@@ -116,21 +127,25 @@ export const deletionHubs: GuideHub[] = [
     posts: [
       {
         slug: "delete-without-breaking-prod",
+        image: "20261213_ChooseADeletionMode.svg",
         summary:
           "Choose between live and scheduled deletion for each data store, and work backwards from your deadline.",
       },
       {
         slug: "batching-privacy-deletions",
+        image: "20261226_TransactionSizeAndLocks.svg",
         summary:
           "Database-specific approaches to indexing, batch sizing, transactions, throughput, and backfills.",
       },
       {
         slug: "deleting-customer-data-from-s3-data-lakes",
+        image: "20261228_SameDeleteTwoLayouts.svg",
         summary:
           "Delete from Parquet, Iceberg, and Delta Lake files that many customers share, without constant rewrites or leftover copies.",
       },
       {
         slug: "purging-deleted-data",
+        image: "20261227_WhenEachCopyIsGone.svg",
         summary:
           "Clear the copies a delete leaves in streams, materialized views, logs, replicas, and backups.",
       },

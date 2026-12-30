@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import {
   deletionGuide,
@@ -15,17 +17,32 @@ function findPost(slug: string) {
   return post;
 }
 
+const images = import.meta.glob<ImageMetadata>("../../assets/images/*.svg", {
+  eager: true,
+  import: "default",
+});
+function findImage(name: string) {
+  const image = images[`../../assets/images/${name}`];
+  if (!image) throw new Error(`Deletion guide image not found: ${name}`);
+  return image;
+}
+
 const lifecycle = deletionLifecycle.map((step) => ({
   ...step,
   posts: step.posts.map(({ slug, label }) => ({ url: postUrl(findPost(slug)), label })),
 }));
 const hubs = deletionHubs.map((hub) => ({
   ...hub,
-  posts: hub.posts.map(({ slug, summary }) => ({ post: findPost(slug), summary })),
+  posts: hub.posts.map(({ slug, summary, image, crop }) => ({
+    post: findPost(slug),
+    summary,
+    image: findImage(image),
+    crop,
+  })),
 }));
 ---
 
-<BaseLayout title={deletionGuide.title} description={deletionGuide.description}>
+<BaseLayout title={deletionGuide.title} description={deletionGuide.description} wide>
   <article class="post" data-pagefind-body>
     <header class="post-header">
       <h1 class="post-title">{deletionGuide.title}</h1>
@@ -59,13 +76,21 @@ const hubs = deletionHubs.map((hub) => ({
           <section class="guide-hub" aria-labelledby={hub.id}>
             <h2 id={hub.id}>{hub.title}</h2>
             <p class="guide-hub-summary">{hub.summary}</p>
-            <ul class="guide-posts">
-              {hub.posts.map(({ post, summary }) => (
-                <li>
-                  <h3>
-                    <a href={postUrl(post)}>{post.data.title}</a>
-                  </h3>
-                  <p>{summary}</p>
+            <ul class="guide-cards">
+              {hub.posts.map(({ post, summary, image, crop }) => (
+                <li class="guide-card">
+                  <Image
+                    src={image}
+                    alt=""
+                    loading="lazy"
+                    style={crop && `object-fit: cover; object-position: ${crop}`}
+                  />
+                  <div class="guide-card-text">
+                    <h3>
+                      <a href={postUrl(post)}>{post.data.title}</a>
+                    </h3>
+                    <p>{summary}</p>
+                  </div>
                 </li>
               ))}
             </ul>
