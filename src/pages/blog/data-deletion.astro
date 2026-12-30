@@ -6,6 +6,7 @@ import {
   deletionGuide,
   deletionHubs,
   deletionLifecycle,
+  deletionTerms,
 } from "../../data/deletionGuide";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { postUrl } from "../../utils/blog";
@@ -30,6 +31,10 @@ function findImage(name: string) {
 const lifecycle = deletionLifecycle.map((step) => ({
   ...step,
   posts: step.posts.map(({ slug, label }) => ({ url: postUrl(findPost(slug)), label })),
+}));
+const terms = deletionTerms.map(({ post: { slug, anchor }, ...term }) => ({
+  ...term,
+  url: postUrl(findPost(slug)) + (anchor ? `#${anchor}` : ""),
 }));
 const hubs = deletionHubs.map((hub) => ({
   ...hub,
@@ -97,6 +102,20 @@ const hubs = deletionHubs.map((hub) => ({
           </section>
         ))
       }
+
+      <section class="guide-hub" aria-labelledby="key-terms">
+        <h2 id="key-terms">Key terms</h2>
+        <dl class="guide-terms">
+          {
+            terms.map(({ id, term, definition, url }) => (
+              <div>
+                <dt id={id}><a href={url}>{term}</a>:</dt>{" "}
+                <dd>{definition}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
     </div>
   </article>
   <div class="horizontal-rule"></div>

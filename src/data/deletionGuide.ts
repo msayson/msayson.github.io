@@ -24,6 +24,15 @@ interface LifecycleStep {
   posts: { slug: string; label: string }[];
 }
 
+interface GuideTerm {
+  // Public anchor: posts can link to /blog/data-deletion/#id
+  id: string;
+  term: string;
+  // Keep to a line or two; the linked post section has the detail
+  definition: string;
+  post: { slug: string; anchor?: string };
+}
+
 export const deletionLifecycle: LifecycleStep[] = [
   {
     name: "Discover",
@@ -64,6 +73,74 @@ export const deletionLifecycle: LifecycleStep[] = [
       { slug: "mitigating-personal-data-resurrection", label: "resurrection" },
       { slug: "purging-deleted-data", label: "purging" },
     ],
+  },
+];
+
+// Terms that several posts rely on, in alphabetical order.
+export const deletionTerms: GuideTerm[] = [
+  {
+    id: "data-resurrection",
+    term: "Data resurrection",
+    definition:
+      "Deleted data unintentionally coming back, such as from an event replay or restored backup.",
+    post: {
+      slug: "mitigating-personal-data-resurrection",
+      anchor: "common-sources-of-unintended-data-resurrection",
+    },
+  },
+  {
+    id: "deletion-aware-access-controls",
+    term: "Deletion-aware access controls",
+    definition:
+      "Checks that stop services from reading or sharing the data of customers who have requested deletion, except where retention is required. They contain data that hasn't been deleted yet, but don't replace deletion.",
+    post: {
+      slug: "mitigating-personal-data-resurrection",
+      anchor: "control-2-deletion-aware-access-controls",
+    },
+  },
+  {
+    id: "deletion-backfill",
+    term: "Deletion backfill",
+    definition:
+      "Applying past deletion requests to a system that missed them, often because it was just onboarded. Run it separately so that new requests aren't delayed.",
+    post: {
+      slug: "batching-privacy-deletions",
+      anchor: "plan-backfills-as-their-own-workload",
+    },
+  },
+  {
+    id: "deletion-budget",
+    term: "Deletion budget",
+    definition:
+      "The time you allow to delete, rerun failures, purge, verify, and fix issues. Set it within your legal deadline, counting from the day your company receives the request.",
+    post: {
+      slug: "delete-without-breaking-prod",
+      anchor: "work-backwards-from-the-deadline",
+    },
+  },
+  {
+    id: "purge",
+    term: "Purge",
+    definition:
+      "Removing the copies a delete leaves behind, such as table history and stale views. If other teams can still read a copy, purge it within the deletion budget.",
+    post: { slug: "purging-deleted-data" },
+  },
+  {
+    id: "retention-exception",
+    term: "Retention exception",
+    definition:
+      "A documented reason to keep specific data after a deletion request, such as a legal hold. It covers only that purpose, and needs an end date or event.",
+    post: { slug: "deletion-is-not-always-deletion" },
+  },
+  {
+    id: "verified-deletion",
+    term: "Verified deletion",
+    definition:
+      "Evidence that no service or team can still access a customer's data, except under a retention exception. A job reporting success isn't enough.",
+    post: {
+      slug: "modeling-the-deletion-graph",
+      anchor: "asynchronous-doesnt-mean-fire-and-forget",
+    },
   },
 ];
 

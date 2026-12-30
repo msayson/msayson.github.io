@@ -139,6 +139,18 @@ test("deletion guide and its posts link to each other", async () => {
   }
 });
 
+test("deletion guide terms link to sections that exist", async () => {
+  const guide = await readOutput("blog/data-deletion/index.html");
+  const terms = guide.match(/<dl class="guide-terms"[\s\S]*?<\/dl>/)?.[0] ?? "";
+  const links = [...terms.matchAll(/href="\/blog\/([^/"]+)\/(?:#([^"]+))?"/g)];
+  assert.ok(links.length > 0, "guide has no term links");
+
+  for (const [, slug, anchor] of links) {
+    const post = await readOutput(`blog/${slug}/index.html`);
+    if (anchor) assert.ok(post.includes(`id="${anchor}"`), `${slug} is missing #${anchor}`);
+  }
+});
+
 test("rendered pages contain no unconverted Jekyll syntax", async () => {
   const htmlFiles = await collectHtml(outputDirectory);
   let renderedTableCount = 0;

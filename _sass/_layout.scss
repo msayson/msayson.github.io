@@ -286,6 +286,24 @@
     color: $grey-color-dark;
 }
 
+.guide-terms {
+    margin-top: 20px;
+
+    > div {
+        margin-bottom: 10px;
+    }
+
+    // Run each definition on from its term
+    dt,
+    dd {
+        display: inline;
+    }
+
+    dt {
+        font-weight: bold;
+    }
+}
+
 .guide-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
