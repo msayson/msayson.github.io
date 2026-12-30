@@ -53,9 +53,9 @@ For DynamoDB, start at around 100 items per second for each table, and raise it 
 
 A batch that finishes doesn't prove that every request in it did, since new rows may have arrived while it ran. The job must record the deletion status of each request in each data store:
 
-1. **Before deleting,** recheck legal holds and retention exceptions, then record which customers have rows. Once the rows are gone, you can't tell a completed deletion from one that never matched anything.
+1. **Before deleting,** recheck [legal holds and retention exceptions]({% post_url 2026-06-20-deletion-is-not-always-deletion %}), then record which customers have rows. Once the rows are gone, you can't tell a completed deletion from one that never matched anything.
 2. **Delete** in batches.
-3. **After deleting,** mark a request as successful only if no rows remain, and every replica serving reads has caught up.
+3. **After deleting,** mark a request as successful only if no rows remain, and every replica serving reads has caught up. Then [purge the copies left behind]({% post_url 2026-12-27-purging-deleted-data %}) in streams, views, logs, and backups.
 
 Keep each request's result outside the job's working tables: deleted, no data found, or failed, with the time and row count. Investigate if "no data found" is unusually common, since it can mean the job is using the wrong key.
 

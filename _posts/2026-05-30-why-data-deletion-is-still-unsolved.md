@@ -78,6 +78,6 @@ That means treating privacy as a first-class architectural concern rather than a
 ## What comes next
 If deletion is fundamentally an infrastructure problem, the next step is understanding how and why it fails in practice at scale.
 
-In upcoming posts, we'll explore common failure modes in deletion programs, including inconsistent deletion semantics, coverage gaps as architectures evolve, resurrection of previously deleted data, and gaps in verification and auditability.
+In later posts, we'll explore common failure modes in deletion programs, including [inconsistent deletion semantics]({% post_url 2026-06-03-why-deletion-means-different-things %}), coverage gaps as architectures evolve, [resurrection of previously deleted data]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}), and [gaps in verification and auditability]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %}).
 
 After that, we'll examine the structural properties of deletion programs that allow organizations to consistently orchestrate, execute, and verify deletion across distributed systems.

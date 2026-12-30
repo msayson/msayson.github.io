@@ -70,6 +70,7 @@ Organizations may use anonymization or de-identification when full deletion is n
 
 * Common in marketing and advertising
 * Typically implemented via fine-grained access controls
+* Often used where [retention requirements]({% post_url 2026-06-20-deletion-is-not-always-deletion %}) prevent full deletion
 
 ### Comparison of deletion patterns and their desired outcomes
 
@@ -173,7 +174,7 @@ Instead of treating deletion as a collection of service-specific scripts, organi
 
 * What deletion means for each system
 * Which deletion model applies
-* How success is verified
+* How success is [verified]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %})
 * What evidence should be collected
 
 The challenge is explicitly defining deletion semantics, ensuring each system enforces and verifies the intended deletion mechanism, and validating that personal data has been removed across the organization.

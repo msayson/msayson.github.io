@@ -83,7 +83,7 @@ The deletion request record is often easier to centralize than fulfillment evide
 
 Preventing reintroduction of deleted data is not centrally enforceable. It must hold across all platforms, pipelines, warehouses, event systems, and API integrations, each with different semantics for processing personal data.
 
-A customer deleted today can reappear tomorrow through historical imports, replicated datasets, replayed event streams, or integration with systems not onboarded to deletion.
+A customer deleted today can [reappear tomorrow]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}) through historical imports, replicated datasets, replayed event streams, or integration with systems not onboarded to deletion.
 
 ## Typical verification approaches
 

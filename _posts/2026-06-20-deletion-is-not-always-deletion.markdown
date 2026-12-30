@@ -12,7 +12,7 @@ In other words, deletion is not always deletion. While the intent of a customer'
 
 ![Diagram illustrating differing retention use cases for same deletion request](/images/20260620_OneDeletionRequestMultipleRetentionOutcomes.svg)
 
-For many organizations, a single deletion request can produce different outcomes across systems depending on the purpose of processing personal data, applicable retention requirements, and the justification for continued retention or processing.
+For many organizations, a single deletion request can produce [different outcomes across systems]({% post_url 2026-06-03-why-deletion-means-different-things %}) depending on the purpose of processing personal data, applicable retention requirements, and the justification for continued retention or processing.
 
 <table class="table-small-bordered top-bottom-padded">
   <thead>
@@ -64,7 +64,7 @@ For many organizations, a single deletion request can produce different outcomes
 Additional considerations:
 * Already trained ML/AI models may retain implicit knowledge about personal data subject to deletion requests.
 * Deletion obligations extend to third-party data processors, and organizations must propagate deletion requests to them. However, it may be difficult or impossible to prove deletion by external vendors.
-* There is rarely a clean way to wipe single records from data archives or rolling backups. A common pattern is to configure lifecycle rules to automatically delete data over an age threshold. Preventing resurrection of personal data is a larger problem we will discuss in a future article.
+* There is rarely a clean way to wipe single records from data archives or rolling backups. A common pattern is to configure lifecycle rules to [automatically delete data over an age threshold]({% post_url 2026-12-27-purging-deleted-data %}#set-a-separate-schedule-for-backups). [Preventing resurrection of personal data]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}) is a larger problem, covered in a later article.
 
 ## Retention does not allow unrestricted processing
 

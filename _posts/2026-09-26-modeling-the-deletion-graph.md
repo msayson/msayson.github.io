@@ -101,7 +101,7 @@ A central orchestrator can coordinate genuine cross-system ordering constraints,
 
 ## Prevent deleted data from coming back
 
-Asynchronous deletion introduces race conditions, which I cover in more detail in ["Deleted and back again: mitigating unintended data resurrection"]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}).
+Asynchronous deletion introduces race conditions, one of several ways deleted data can come back. I cover the others, and how to mitigate them, in ["Deleted and back again: mitigating unintended data resurrection"]({% post_url 2026-08-30-mitigating-personal-data-resurrection %}).
 
 Search deletes a customer's data, but Ordering may not have processed the deletion yet, so it continues working normally and sends that data back to Search, which stores it again.
 
@@ -119,7 +119,7 @@ Once deletion is asynchronous, the same request can be finished in one system an
 2. Processed: the system ran its deletion
 3. Verified: there is evidence of expected deletion or de-identification state
 
-This distinction matters because a service responding "success" to a request isn't necessarily enough evidence for an audit. For privacy deletion programs, I'd consider a system verified when we have evidence that personal data is no longer operationally available except where there are documented retention exemptions.
+This distinction matters because a service responding "success" to a request isn't necessarily [enough evidence for an audit]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %}). For privacy deletion programs, I'd consider a system verified when we have evidence that personal data is no longer operationally available except where there are documented retention exemptions.
 
 ## Use the graph to find the work
 
@@ -143,7 +143,7 @@ For each dependency, ask:
     </tr>
     <tr>
       <td>Can data flow after deletion begins?</td>
-      <td>Resurrection paths</td>
+      <td><a href="{% post_url 2026-08-30-mitigating-personal-data-resurrection %}">Resurrection paths</a></td>
       <td>Deletion-aware transfers and durable deletion state</td>
     </tr>
     <tr>

@@ -48,7 +48,7 @@ Replay and sync workflows need to propagate deletion markers or tombstones.  Cac
 
 Disaster recovery workflows restore data from backups that predate the deletion request.  Unless backup recovery and data sharing workflows are deletion-aware, restoring a single upstream backup can repopulate dozens of downstream systems with previously deleted personal data.
 
-Organizations often do not remove customer data from backups, but recovery processes must account for deletion requests since the backup was taken.  Centralized resurrection detection and re-deletion workflows can reduce service-specific recovery logic, at the cost of temporarily propagating resurrected data before it's caught.
+Organizations often do not remove customer data from backups, but recovery processes must [account for deletion requests since the backup was taken]({% post_url 2026-12-27-purging-deleted-data %}#rerun-deletions-after-a-restore).  Centralized resurrection detection and re-deletion workflows can reduce service-specific recovery logic, at the cost of temporarily propagating resurrected data before it's caught.
 
 ### Source 6: Silent deletion failures
 
@@ -60,7 +60,7 @@ Silent failures can stem from schema drift or deletion logic that does not cover
 
 It's tempting to say that every system should simply implement deletion and that orchestrators should enforce a global deletion order across the dependency graph.
 
-In practice, this is not feasible in large organizations.  You cannot guarantee deletion order across a large number of systems with different semantics, asynchronous workflows, independent scheduling, bidirectional data flows, and varied failure modes.
+In practice, this is not feasible in large organizations.  You [cannot guarantee deletion order]({% post_url 2026-09-26-modeling-the-deletion-graph %}) across a large number of systems with different semantics, asynchronous workflows, independent scheduling, bidirectional data flows, and varied failure modes.
 
 The practical goal is not perfect ordering of deletion.  It is *eventual deletion*: every system should converge to its expected deletion state within the applicable deletion window, and the organization should detect those that do not.
 

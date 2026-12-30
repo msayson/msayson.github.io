@@ -126,7 +126,7 @@ Check that compaction picks up every affected file. By default, Iceberg's [`rewr
 
 This applies to plain files, and to Iceberg and Delta Lake tables stored in your own buckets. In a versioned bucket, overwriting an object, or deleting it without a version ID, keeps the old copy as a noncurrent version. Add a [lifecycle rule](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) that expires noncurrent versions within your budget, and restrict who can read them in the meantime.
 
-[Replication doesn't copy](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html) lifecycle actions or deletes of specific versions, so purge replica buckets separately. Lifecycle rules can also run late, and they [skip](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html) locked noncurrent versions and objects whose replication is pending or failed. Check backups, Object Lock, and Glacier copies too, since each can delay a purge or make it more expensive.
+[Replication doesn't copy](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html) lifecycle actions or deletes of specific versions, so purge replica buckets separately. Lifecycle rules can also run late, and they [skip](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-expire-general-considerations.html) locked noncurrent versions and objects whose replication is pending or failed. Check [backup retention]({% post_url 2026-12-27-purging-deleted-data %}#set-a-separate-schedule-for-backups), Object Lock, and Glacier copies too, since each can delay a purge or make it more expensive.
 
 ## Check that it worked
 
@@ -142,4 +142,4 @@ This applies to plain files, and to Iceberg and Delta Lake tables stored in your
 4. Which pipelines write to the same files, and how are they kept from bringing deleted rows back?
 5. Does compaction include files with only a few deleted rows?
 6. When do old object versions and table snapshots expire, and does that fit the deletion deadline?
-7. Who adds new tables to this process, and how would you prove that a request was completed everywhere?
+7. Who adds new tables to this process, and how would you [prove that a request was completed everywhere]({% post_url 2026-06-12-gaps-in-data-deletion-verification-auditability %})?
