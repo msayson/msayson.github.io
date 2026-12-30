@@ -16,6 +16,16 @@ import deletionSuccessDiagram from "../../assets/images/20260612_WhatDeletionSuc
 import deletionRequestPathDiagram from "../../assets/images/20260530_TypicalDataFlowBehindDeletionRequestExcalidraw.svg";
 import costExplorerScreenshot from "../../assets/images/20250510_CostExplorer.png";
 
+// Default author, used unless a post sets `author` in its front matter.
+const siteAuthor = {
+  name: "Mark Sayson",
+  url: "/about/",
+  sameAs: [
+    "https://www.linkedin.com/in/mark-sayson-87208748",
+    "https://github.com/msayson",
+  ],
+};
+
 const imageAssets = import.meta.glob<ImageMetadata>("../../assets/images/*", {
   eager: true,
   import: "default",
@@ -175,11 +185,17 @@ if (contentOffset < renderedPostHtml.length) {
             <time datetime={post.data.date.toISOString()} itemprop="datePublished">
               {formatDate(post.data.date)}
             </time>
-            {post.data.author && (
-              <> • <span itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <span data-pagefind-ignore> • <span itemprop="author" itemscope itemtype="http://schema.org/Person">
+              {post.data.author ? (
                 <span itemprop="name">{post.data.author}</span>
-              </span></>
-            )}
+              ) : (
+                <>
+                  <span itemprop="name">{siteAuthor.name}</span>
+                  <link itemprop="url" href={siteAuthor.url} />
+                  {siteAuthor.sameAs.map((href) => <link itemprop="sameAs" href={href} />)}
+                </>
+              )}
+            </span></span>
             {categoriesFor(post).length > 0 && (
               <span data-pagefind-ignore> • {categoriesFor(post).map((category, index) => (
                 <>{index > 0 && ", "}<a href={categoryUrl(category)}>{category}</a></>
