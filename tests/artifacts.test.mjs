@@ -103,6 +103,25 @@ test("every page has one canonical URL matching its path and the sitemap", async
   assert.deepEqual(sitemapUrls.sort(), canonicalUrls.sort());
 });
 
+test("every page runs exactly one Google tag", async () => {
+  for (const filename of await collectHtml(outputDirectory)) {
+    const html = await readFile(filename, "utf8");
+    assert.equal(html.split("googletagmanager.com/gtag/js").length - 1, 1, filename);
+
+    const inlineScript = html.match(
+      /gtag\/js\?id=G-0X2FJYXEPK"><\/script>\s*<script>([\s\S]*?)<\/script>/,
+    );
+    assert.ok(inlineScript, filename);
+
+    // Run the script, since a malformed one can contain the right text but do nothing.
+    const window = {};
+    new Function("window", `with (window) {${inlineScript[1]}}`)(window);
+    const commands = (window.dataLayer ?? []).map((args) => [...args]);
+    assert.equal(commands[0]?.[0], "js", filename);
+    assert.deepEqual(commands[1], ["config", "G-0X2FJYXEPK"], filename);
+  }
+});
+
 test("robots.txt references the generated sitemap index", async () => {
   assert.match(
     await readOutput("robots.txt"),

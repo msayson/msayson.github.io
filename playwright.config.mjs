@@ -10,6 +10,10 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4322",
     trace: "retain-on-failure",
+    launchOptions: {
+      // Keep test visits out of Google Analytics.
+      args: ["--host-resolver-rules=MAP www.googletagmanager.com ~NOTFOUND"],
+    },
   },
   projects: [
     {
